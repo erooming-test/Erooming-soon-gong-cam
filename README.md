@@ -2,8 +2,10 @@
 
 **인생은 속도보다 방향** — 이루밍스터디카페의 온디바이스 AI 순공 타이머 (Phase 2 · GitHub Pages 공개 HTTPS)
 
-- 라이브 URL: https://erooming-test.github.io/erooming-soon-gong-cam/
-- 저장소: https://github.com/erooming-test/erooming-soon-gong-cam
+- 라이브 URL: https://erooming-test.github.io/Erooming-soon-gong-cam/
+- 저장소: https://github.com/erooming-test/Erooming-soon-gong-cam
+  - 저장소 이름이 `Erooming-soon-gong-cam`(대문자 E)이라 Pages 경로도 대소문자를 구분합니다. 소문자 경로(`/erooming-soon-gong-cam/`)는 404입니다.
+  - GitHub Pages 설정: `main` 브랜치 / `(root)` (Deploy from a branch)
 - 구성: `index.html` (단일 파일 앱) + `assets/` (공식 로고) + `README.md`
 
 ## 핵심 원칙
