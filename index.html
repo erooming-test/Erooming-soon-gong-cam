@@ -166,6 +166,12 @@ img{max-width:100%}
 .cam-actions{display:flex;gap:8px;margin-top:12px}
 .cam-actions .btn{flex:1}
 .cam-note{margin:10px 0 0;font-size:11.5px;color:var(--text-dim);line-height:1.5}
+.cam-mode-block{margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}
+.cam-mode-pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+.cm-pill{min-height:44px;padding:0 12px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border);color:var(--text-muted);font-size:12px;font-weight:800;white-space:nowrap;transition:all .15s ease}
+.cm-pill.is-active{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 4px 12px rgba(238,127,11,.28)}
+.cam-mode-hint{margin:8px 0 0;font-size:11.5px;color:var(--text-muted);line-height:1.5}
+.cam-mode-hint strong{color:#FFB166}
 
 /* ── Settings / sensor ── */
 .switch-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--border)}
@@ -205,6 +211,9 @@ img{max-width:100%}
 .cand-row span{font-size:10.5px;color:var(--text-dim);font-weight:600}
 .cand-row b{font-size:11.5px;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums}
 .cand-row.is-hot b{color:#FCD34D}
+.sensor-reason{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--surface);border:1px solid var(--border);font-size:11px}
+.sensor-reason span{color:var(--text-dim);font-weight:600;flex:none}
+.sensor-reason b{font-size:11.5px;font-weight:800;color:#FFB166;text-align:right;line-height:1.35}
 .sensor-note{margin:10px 0 0;font-size:11px;color:var(--text-dim);line-height:1.45}
 .mode-block{margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}
 .segmented{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px;background:#10141B;border:1px solid var(--border);border-radius:14px;padding:4px}
@@ -243,6 +252,18 @@ img{max-width:100%}
 .banner-text span{font-size:11.5px;color:var(--text-muted);line-height:1.35}
 .banner .btn{min-height:44px;padding:0 14px;flex:none;font-size:13px}
 @keyframes drop{from{opacity:0;transform:translate(-50%,-8px)}to{opacity:1;transform:translate(-50%,0)}}
+.soft-check{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 12px);width:min(428px,calc(100% - 24px));z-index:85;
+  display:flex;align-items:center;gap:10px;padding:12px 12px 14px 14px;border-radius:18px;overflow:hidden;
+  background:linear-gradient(180deg,#2B2213,#191A20);border:1px solid rgba(245,158,11,.65);
+  box-shadow:0 16px 40px rgba(0,0,0,.55),0 0 0 4px rgba(245,158,11,.08);animation:drop .22s ease}
+.soft-ico{width:38px;height:38px;border-radius:12px;background:rgba(245,158,11,.16);display:flex;align-items:center;justify-content:center;font-size:19px;flex:none}
+.soft-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.soft-body strong{font-size:13.5px;font-weight:800;color:#FDE68A;line-height:1.3}
+.soft-body span{font-size:11.5px;color:#E7D4A6;line-height:1.35}
+.soft-body b{font-variant-numeric:tabular-nums;color:#FCD34D}
+.soft-btn{min-height:44px;padding:0 14px;font-size:13px;border-radius:12px;flex:none;background:var(--accent);box-shadow:0 6px 16px rgba(238,127,11,.3)}
+.soft-progress{position:absolute;left:14px;right:14px;bottom:5px;height:3px;border-radius:3px;background:rgba(245,158,11,.18);overflow:hidden}
+.soft-progress i{display:block;height:100%;width:100%;background:var(--drowsy);border-radius:3px;transition:width .25s linear}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom));z-index:100;max-width:calc(100% - 40px);
   padding:9px 14px;border-radius:999px;background:#232A38;border:1px solid var(--border-strong);color:var(--text);
   font-size:12.5px;font-weight:600;box-shadow:0 10px 26px rgba(0,0,0,.45);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -439,7 +460,16 @@ img{max-width:100%}
         <div class="cam-actions">
           <button class="btn btn-softaccent" id="btnCamToggle" type="button">📷 카메라 켜고 AI 판정 시작</button>
         </div>
-        <p class="cam-note">처음 한 번만 AI 모델(약 3.7MB)을 내려받고, 이후 판정은 전부 폰 안에서 실행돼요. 초당 약 4회만 분석해 발열과 배터리를 아껴요.</p>
+        <div class="cam-mode-block">
+          <div class="mini-label">공부 스타일 모드</div>
+          <div class="cam-mode-pills" id="camModePills" role="radiogroup" aria-label="공부 스타일 모드">
+            <button type="button" class="cm-pill is-active" data-cam-mode="auto" role="radio" aria-checked="true">자동 (45° 추천)</button>
+            <button type="button" class="cm-pill" data-cam-mode="desk" role="radio" aria-checked="false">책상·손 전용</button>
+            <button type="button" class="cm-pill" data-cam-mode="lecture" role="radio" aria-checked="false">인강 모드</button>
+          </div>
+          <p class="cam-mode-hint" id="camModeHint">얼굴·손·움직임을 함께 봐요. 고개 숙여 필기해도 졸음으로 오해하지 않아요.</p>
+        </div>
+        <p class="cam-note">처음 한 번만 AI 모델(얼굴 약 3.7MB · 손 약 7.8MB)을 내려받고, 이후 판정은 전부 폰 안에서 실행돼요. 평소엔 초당 2~3회만 가볍게 분석하고, 확인이 필요할 때만 잠깐 더 자주 살펴봐요.</p>
       </section>
 
       <section class="card settings-card" aria-label="집중 잠금 및 AI 설정">
@@ -457,32 +487,36 @@ img{max-width:100%}
           <span class="hint-text" style="margin:0">브라우저가 화면 잠금을 지원하지 않으면 '브라우저 제한'으로 표시돼요.</span>
         </div>
         <div class="switch-row">
-          <div class="switch-info"><strong>AI 센서 수치 보기</strong><span>얼굴 감지 · 눈 감김 % · 고개 각도 · 추론 속도</span></div>
+          <div class="switch-info"><strong>AI 센서 수치 보기</strong><span>얼굴 · 손 · 움직임 · 눈 감김 % · 고개 각도 · 판정 이유 · 추론 속도</span></div>
           <button class="switch" id="swSensor" role="switch" aria-checked="true" aria-label="AI 센서 수치 보기" type="button"><span></span></button>
         </div>
 
         <div class="sensor-panel" id="sensorPanel">
           <div class="sensor-head"><span>실시간 AI 센서</span><span class="sensor-state" id="sensorState">카메라 꺼짐</span></div>
           <div class="sensor-grid">
-            <div class="sensor-item"><span>얼굴 감지</span><b id="sFace">—</b></div>
+            <div class="sensor-item"><span>얼굴</span><b id="sFace">—</b></div>
+            <div class="sensor-item"><span>손</span><b id="sHand">—</b></div>
+            <div class="sensor-item"><span>움직임</span><b id="sMotion">—</b></div>
             <div class="sensor-item"><span>눈 감김</span><b id="sBlink">—</b></div>
             <div class="sensor-item"><span>고개 각도</span><b id="sPitch">—</b></div>
-            <div class="sensor-item"><span>추론 속도</span><b id="sFps">—</b></div>
+            <div class="sensor-item"><span>추론 속도 (FPS)</span><b id="sFps">—</b></div>
           </div>
+          <div class="sensor-reason"><span>현재 판정 이유</span><b id="sReason">카메라 꺼짐</b></div>
           <div class="sensor-bar-row"><span>눈 감김</span><div class="meter"><i id="mBlink"></i></div><em id="mBlinkTxt">0%</em></div>
           <div class="sensor-bar-row"><span>고개 숙임</span><div class="meter"><i id="mPitch"></i></div><em id="mPitchTxt">정상</em></div>
+          <div class="sensor-bar-row"><span>움직임</span><div class="meter"><i id="mMotion"></i></div><em id="mMotionTxt">정지</em></div>
           <div class="sensor-cand">
             <div class="cand-row" id="candDrowsyRow"><span>졸음 후보</span><b id="candDrowsy">0.0 / 5.0초</b></div>
             <div class="cand-row" id="candAwayRow"><span>자리 비움 후보</span><b id="candAway">0.0 / 5.0초</b></div>
           </div>
-          <p class="sensor-note" id="sensorNote">카메라를 켜면 여기서 AI가 내 얼굴을 어떻게 읽는지 실시간으로 볼 수 있어요.</p>
+          <p class="sensor-note" id="sensorNote">카메라를 켜면 여기서 AI가 내 얼굴·손·움직임을 어떻게 읽는지 실시간으로 볼 수 있어요.</p>
         </div>
 
         <div class="mode-block">
           <div class="mini-label">감지 민감도</div>
           <div class="segmented" id="modeSeg" role="radiogroup" aria-label="감지 민감도">
-            <button type="button" class="seg is-active" data-mode="test" role="radio" aria-checked="true"><strong>체험 모드</strong><span>졸음 5초 · 자리 비움 5초</span></button>
-            <button type="button" class="seg" data-mode="real" role="radio" aria-checked="false"><strong>실전 모드</strong><span>졸음 60초 · 자리 비움 180초</span></button>
+            <button type="button" class="seg is-active" data-mode="test" role="radio" aria-checked="true"><strong>체험 모드</strong><span>졸음 5초 · 자리 비움 5초 · 확인 8초</span></button>
+            <button type="button" class="seg" data-mode="real" role="radio" aria-checked="false"><strong>실전 모드</strong><span>졸음 60초 · 자리 비움 180초 · 확인 30초</span></button>
           </div>
         </div>
       </section>
@@ -589,7 +623,7 @@ img{max-width:100%}
         <div class="card-title">🔒 개인정보 원칙</div>
         <ul class="guide-list">
           <li><strong>영상 전송 0건</strong>카메라 영상은 기기 밖으로 나가지 않고, 서버에도 저장되지 않아요.</li>
-          <li><strong>온디바이스 AI</strong>MediaPipe Face Landmarker가 폰 안에서만 얼굴 · 눈 감김 · 고개 각도를 판정해요.</li>
+          <li><strong>온디바이스 AI</strong>MediaPipe Face·Hand Landmarker와 움직임 비교가 폰 안에서만 얼굴 · 손 · 움직임을 판정해요. 화면 픽셀도 저장하지 않아요.</li>
           <li><strong>기록도 이 기기에만</strong>학습 기록은 이 브라우저(localStorage)에만 남아요. 로그인도, 계정도 없어요.</li>
           <li><strong>무인 운영</strong>앱 안 관리자 채팅은 없어요. 매장 문의는 카카오톡 비즈채널로 연결될 예정이에요.</li>
         </ul>
@@ -599,8 +633,10 @@ img{max-width:100%}
         <div class="card-title">📱 사용 순서</div>
         <ol class="guide-steps">
           <li><b>과목 선택</b>오늘 공부할 과목을 고르고 <b>공부 시작</b>을 눌러요.</li>
+          <li><b>공부 스타일 선택</b>책상 필기 위주면 <b>자동 (45° 추천)</b>, 얼굴을 자주 가리면 <b>책상·손 전용</b>, 인강이면 <b>인강 모드</b>를 골라요.</li>
           <li><b>카메라 켜기</b>브라우저가 카메라 권한을 묻으면 <b>허용</b>을 눌러요. (HTTPS 주소에서만 열려요)</li>
           <li><b>집중</b>다른 앱으로 넘어가면 자동으로 '폰 사용 / 앱 이탈'로 기록되고, 돌아오면 복귀 배너가 떠요.</li>
+          <li><b>확인 알림</b>가만히 있거나 졸음 같은 자세가 이어지면 바로 기록하지 않고 <b>"집중 중이신가요?"</b> 카드를 먼저 띄워요. <b>공부 중이에요</b>를 누르면 기록 없이 그대로 이어가요.</li>
           <li><b>결과 확인</b>'오늘 결과지'에서 오탐 보정 · 문구 복사 · PNG 저장까지 할 수 있어요.</li>
         </ol>
       </section>
@@ -610,7 +646,7 @@ img{max-width:100%}
         <ul class="guide-list">
           <li><strong>화면 유지</strong>시작하면 wakeLock으로 화면이 꺼지지 않게 잠가요. 브라우저가 막으면 '브라우저 제한'으로 표시돼요.</li>
           <li><strong>미리보기 숨김</strong>카메라 카드의 미리보기를 '숨김'으로 두면 화면이 산만하지 않고 배터리도 아껴요.</li>
-          <li><strong>초당 4회 추론</strong>발열과 배터리를 줄이려고 가볍게만 분석해요. 충전기를 꽂아 두면 더 안정적이에요.</li>
+          <li><strong>초당 2~3회 추론</strong>발열과 배터리를 줄이려고 평소엔 가볍게만 분석하고, 확인이 필요할 때만 잠깐 더 자주 봐요. 충전기를 꽂아 두면 더 안정적이에요.</li>
           <li><strong>탭을 닫지 마세요</strong>브라우저 탭을 닫으면 측정이 멈춰요. 다른 앱을 쓰다 돌아오면 이탈로 기록돼요.</li>
         </ul>
       </section>
@@ -627,7 +663,7 @@ img{max-width:100%}
         <a class="btn btn-soft btn-sm btn-block" href="pickle://mini-app?id=865bd84f-7fd7-4f95-898f-3ec8eff00ace" style="margin-top:10px">앱에서 1단계 미니앱 열기</a>
       </section>
 
-      <p class="guide-foot">이루밍스터디카페 고양화정역점 · 이루밍 순공 캠 LIVE v2.0<br>GitHub Pages HTTPS · 영상 전송 0건 · 인생은 속도보다 방향</p>
+      <p class="guide-foot">이루밍스터디카페 고양화정역점 · 이루밍 순공 캠 LIVE v2.0 (3중 판정)<br>GitHub Pages HTTPS · 영상 전송 0건 · 인생은 속도보다 방향</p>
     </section>
   </main>
 
@@ -639,6 +675,17 @@ img{max-width:100%}
       <span id="bannerSub">잠시 후 복귀할 수 있어요</span>
     </div>
     <button class="btn btn-primary" id="btnBannerAction" type="button">공부 복귀</button>
+  </div>
+
+  <!-- Soft check : gentle amber 1-tap confirmation before any penalty -->
+  <div class="soft-check" id="softCheck" role="alertdialog" aria-modal="false" aria-labelledby="softTitle" aria-describedby="softSub" hidden>
+    <div class="soft-ico" aria-hidden="true">✋</div>
+    <div class="soft-body">
+      <strong id="softTitle">집중 중이신가요?</strong>
+      <span id="softSub"><span id="softSubLead">가볍게 탭해 주세요 · </span><b id="softCount">8</b>초 뒤 <span id="softSubKind">졸음</span>으로 기록돼요</span>
+    </div>
+    <button class="btn btn-primary soft-btn" id="btnSoftConfirm" type="button">공부 중이에요</button>
+    <div class="soft-progress" aria-hidden="true"><i id="softBar"></i></div>
   </div>
 
   <!-- Toast -->
@@ -701,8 +748,28 @@ img{max-width:100%}
   };
   var PENALTY = { drowsy: true, phone: true, away: true };
   var MODES = {
-    test: { label: '체험 모드', drowsyMs: 5000, awayMs: 5000 },
-    real: { label: '실전 모드', drowsyMs: 60000, awayMs: 180000 }
+    test: { label: '체험 모드', drowsyMs: 5000, awayMs: 5000, softMs: 8000, stillMs: 10000 },
+    real: { label: '실전 모드', drowsyMs: 60000, awayMs: 180000, softMs: 30000, stillMs: 120000 }
+  };
+  /* 공부 스타일(촬영) 모드 — 3중 판정 엔진
+     face: 얼굴 Landmarker 사용 여부 · hand: 손 Landmarker 사용 여부
+     awayMul/drowsyMul/softMul/stillMul: 감지 민감도 위에 곱해지는 배율 (인강 모드는 느손한 기준) */
+  var CAM_MODES = {
+    auto: {
+      label: '자동 (45° 추천)', face: true, hand: true,
+      awayMul: 1, drowsyMul: 1, softMul: 1, still: true, stillMul: 1,
+      hint: '얼굴·손·움직임을 함께 봐요. 고개 숙여 필기해도 졸음으로 오해하지 않아요.'
+    },
+    desk: {
+      label: '책상·손 전용', face: false, hand: true,
+      awayMul: 1, drowsyMul: 1, softMul: 1, still: false, stillMul: 1,
+      hint: '얼굴 없이 손·움직임으로만 감지해요 (정독·인강 중엔 가끔 확인 알림이 뜰 수 있어요)'
+    },
+    lecture: {
+      label: '인강 모드', face: true, hand: true,
+      awayMul: 2, drowsyMul: 1.5, softMul: 2, still: false, stillMul: 1,
+      hint: '손을 놓고 인강을 봐도 괜찮아요. 얼굴·움직임 기준을 느슨하게 두고, 앱을 벗어나면 바로 기록해요.'
+    }
   };
   var PREVIEW_CYCLE = ['show', 'dim', 'hide'];
   var PREVIEW_LABEL = { show: '미리보기 · 보임', dim: '미리보기 · 어둡게', hide: '미리보기 · 숨김' };
@@ -721,7 +788,8 @@ img{max-width:100%}
   var MP = {
     bundle: 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18/vision_bundle.mjs',
     wasm: 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18/wasm',
-    model: 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/latest/face_landmarker.task'
+    model: 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/latest/face_landmarker.task',
+    handModel: 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task'
   };
   var LOGO_SRC = 'assets/logo-on-dark-amber.png';
 
@@ -764,7 +832,7 @@ img{max-width:100%}
      STATE
      ══════════════════════════════════════════════════════════════ */
   function defaultSettings() {
-    return { mode: 'test', focusLock: true, wakeLock: true, showSensor: true, preview: 'show' };
+    return { mode: 'test', camMode: 'auto', focusLock: true, wakeLock: true, showSensor: true, preview: 'show' };
   }
   function defaultState(day) {
     return {
@@ -809,6 +877,7 @@ img{max-width:100%}
       if (SUBJECTS.indexOf(s.subject) < 0) s.subject = '수학';
       if (PREVIEW_CYCLE.indexOf(s.settings.preview) < 0) s.settings.preview = 'show';
       if (!MODES[s.settings.mode]) s.settings.mode = 'test';
+      if (!CAM_MODES[s.settings.camMode]) s.settings.camMode = 'auto';
       return s;
     } catch (e) { return def; }
   }
@@ -920,8 +989,9 @@ img{max-width:100%}
       }
     }
     if (key === 'study') {
-      ai.drowsySince = null; ai.awaySince = null; ai.drowsyRecoverAt = 0; ai.faceReturnAt = 0;
+      ai.drowsySince = null; ai.awaySince = null; ai.stillSince = null; ai.drowsyRecoverAt = 0; ai.faceReturnAt = 0;
     }
+    ai.soft = null; ai.fast = false; renderSoftCheck();
     if (!opts.silent) {
       if (key === 'study') toast(opts.first ? '순공 시작 · 오늘의 집중을 기록할게요' : '공부 복귀 · 순공 다시 시작');
       else if (key === 'break') toast('휴식 중 · 화면 유지 잠금을 풀었어요');
@@ -992,7 +1062,9 @@ img{max-width:100%}
     if (ai.active) {
       manualOverride = true;
       aiDriving = false;
+      ai.soft = null; ai.fast = false; ai.awaySince = null; ai.drowsySince = null; ai.stillSince = null;
       renderManualPill();
+      renderSoftCheck();
       renderSensor();
     }
     if (S.status === key) { toast('이미 ' + STATUS[key].label + ' 상태예요 · 수동 모드로 고정했어요'); return; }
@@ -1081,7 +1153,8 @@ img{max-width:100%}
         S.awayStart = null;
         setStatus('wait', { t0: now, silent: true });
         S.lastReturnAwayMs = awayMs;
-        ai.drowsySince = null; ai.awaySince = null; ai.drowsyRecoverAt = 0; ai.faceReturnAt = 0;
+        ai.drowsySince = null; ai.awaySince = null; ai.stillSince = null; ai.drowsyRecoverAt = 0; ai.faceReturnAt = 0;
+        ai.soft = null; ai.fast = false; ai.confirmGraceUntil = 0;
         if (awayMs < 700) {
           setStatus('study', { silent: true });
           toast('금방 돌아왔어요 · 계속 순공!');
@@ -1106,21 +1179,45 @@ img{max-width:100%}
   window.addEventListener('pagehide', function () { S.lastSeen = Date.now(); save(); });
 
   /* ══════════════════════════════════════════════════════════════
-     AI (MediaPipe Face Landmarker, on-device)
+     AI (MediaPipe Face · Hand Landmarker + 움직임 비교, on-device)
+     3중 판정: 얼굴 OR 손 OR 움직임 = 착석 / 없음 지속 → 확인 카드 → 기록
      ══════════════════════════════════════════════════════════════ */
+  var MOTION = { noiseFloor: 0.8, fullScale: 8, on: 8, off: 4, strong: 30 };
+  var W_MOTION = 64, H_MOTION = 48;
+
   var ai = {
     active: false, ready: false, loading: false, error: null,
-    mod: null, fileset: null, modelBuffer: null, landmarker: null,
-    stream: null, loop: null,
+    mod: null, fileset: null,
+    faceLm: null, faceBuffer: null, faceLoading: false, faceError: null, facePromise: null,
+    handLm: null, handBuffer: null, handLoading: false, handError: null, handPromise: null,
+    stream: null, loopTimer: null, loopGen: 0,
     face: false, blink: 0, blinkL: 0, blinkR: 0,
     ratio: null, pitchDeg: null, pitchDown: false, blinkDown: false,
     baseR: 0.5,
-    drowsySince: null, awaySince: null, drowsyRecoverAt: 0, faceReturnAt: 0,
+    handCount: 0, handPresent: false,
+    motionScore: 0, motionRaw: 0, motionActive: false, motionInit: false,
+    motionCanvas: null, motionCtx: null, motionLuma: null, motionPrevLuma: null,
+    awaySince: null, drowsySince: null, stillSince: null,
+    drowsyRecoverAt: 0, faceReturnAt: 0,
+    soft: null, confirmGraceUntil: 0,
+    reason: '카메라 꺼짐', fast: false,
     fps: 0, frameCount: 0, fpsWinStart: 0, inferMs: 0,
     lastVideoTime: -1, stall: 0, lastFrameAt: 0
   };
   var aiDriving = false;
   var manualOverride = false;
+
+  function camModeDef() { return CAM_MODES[S.settings.camMode] || CAM_MODES.auto; }
+  function thresholds() {
+    var base = MODES[S.settings.mode] || MODES.test;
+    var cm = camModeDef();
+    return {
+      awayMs: Math.round(base.awayMs * cm.awayMul),
+      drowsyMs: cm.face ? Math.round(base.drowsyMs * cm.drowsyMul) : 0,
+      softMs: Math.round(base.softMs * cm.softMul),
+      stillMs: cm.still ? Math.round(base.stillMs * cm.stillMul) : 0
+    };
+  }
 
   function camErrorText(err) {
     var n = err && err.name;
@@ -1138,6 +1235,136 @@ img{max-width:100%}
     if (bar) bar.style.width = clamp(pct, 0, 100) + '%';
   }
 
+  /* ── 모델 내려받기 / 준비 (Face · Hand 모두 같은 tasks-vision 번들) ── */
+  function fetchModelBuffer(url, onPct) {
+    return fetch(url, { mode: 'cors', cache: 'force-cache' }).then(function (resp) {
+      if (!resp.ok) throw new Error('model http ' + resp.status);
+      var total = Number(resp.headers.get('content-length')) || 0;
+      if (!resp.body || !resp.body.getReader) {
+        return resp.arrayBuffer().then(function (buf) { return new Uint8Array(buf); });
+      }
+      var reader = resp.body.getReader();
+      var chunks = [], got = 0;
+      function pump() {
+        return reader.read().then(function (r) {
+          if (r.done) return;
+          chunks.push(r.value);
+          got += r.value.length;
+          if (total > 0 && onPct) onPct(Math.min(99, Math.round(got / total * 100)));
+          return pump();
+        });
+      }
+      return pump().then(function () {
+        var buf = new Uint8Array(got), off = 0;
+        for (var i = 0; i < chunks.length; i++) { buf.set(chunks[i], off); off += chunks[i].length; }
+        return buf;
+      });
+    });
+  }
+
+  function ensureMod() {
+    if (ai.mod && ai.fileset) return Promise.resolve();
+    if (!ensureMod.promise) {
+      setCamLoading('온디바이스 AI 엔진 불러오는 중…', 10);
+      ensureMod.promise = import(MP.bundle).then(function (mod) {
+        ai.mod = mod;
+        return mod.FilesetResolver.forVisionTasks(MP.wasm);
+      }).then(function (fs) { ai.fileset = fs; }).catch(function (err) { ensureMod.promise = null; throw err; });
+    }
+    return ensureMod.promise;
+  }
+
+  function createFaceLm() {
+    if (ai.faceLm) return Promise.resolve(ai.faceLm);
+    if (!ai.facePromise) {
+      ai.faceLoading = true; ai.faceError = null;
+      ai.facePromise = ensureMod().then(function () {
+        if (ai.faceBuffer) return;
+        setCamLoading('얼굴 AI 모델 내려받는 중… 0%', 18);
+        return fetchModelBuffer(MP.model, function (pct) {
+          setCamLoading('얼굴 AI 모델 내려받는 중… ' + pct + '%', 18 + 44 * pct / 100);
+        }).then(function (buf) { ai.faceBuffer = buf; });
+      }).then(function () {
+        setCamLoading('얼굴 인식 AI 준비하는 중…', 66);
+        var opts = {
+          baseOptions: { modelAssetBuffer: ai.faceBuffer, delegate: 'GPU' },
+          runningMode: 'VIDEO',
+          numFaces: 1,
+          outputFaceBlendshapes: true,
+          outputFacialTransformationMatrixes: false,
+          minFaceDetectionConfidence: 0.5,
+          minFacePresenceConfidence: 0.5,
+          minTrackingConfidence: 0.5
+        };
+        return ai.mod.FaceLandmarker.createFromOptions(ai.fileset, opts).catch(function () {
+          setCamLoading('CPU 모드로 전환하는 중…', 82);
+          opts.baseOptions.delegate = 'CPU';
+          return ai.mod.FaceLandmarker.createFromOptions(ai.fileset, opts);
+        });
+      }).then(function (lm) {
+        ai.faceLm = lm; ai.faceLoading = false; ai.faceError = null;
+        renderSensor();
+        return lm;
+      }).catch(function (err) {
+        ai.faceLoading = false; ai.faceError = err || new Error('face model failed'); ai.facePromise = null;
+        throw ai.faceError;
+      });
+    }
+    return ai.facePromise;
+  }
+
+  function createHandLm() {
+    if (ai.handLm) return Promise.resolve(ai.handLm);
+    if (!ai.handPromise) {
+      ai.handLoading = true; ai.handError = null;
+      ai.handPromise = ensureMod().then(function () {
+        if (ai.handBuffer) return;
+        return fetchModelBuffer(MP.handModel, function (pct) {
+          setCamLoading('손 AI 모델 내려받는 중… ' + pct + '%', 18 + 50 * pct / 100);
+        }).then(function (buf) { ai.handBuffer = buf; });
+      }).then(function () {
+        var opts = {
+          baseOptions: { modelAssetBuffer: ai.handBuffer, delegate: 'GPU' },
+          runningMode: 'VIDEO',
+          numHands: 2,
+          minHandDetectionConfidence: 0.5,
+          minHandPresenceConfidence: 0.5,
+          minTrackingConfidence: 0.5
+        };
+        return ai.mod.HandLandmarker.createFromOptions(ai.fileset, opts).catch(function () {
+          opts.baseOptions.delegate = 'CPU';
+          return ai.mod.HandLandmarker.createFromOptions(ai.fileset, opts);
+        });
+      }).then(function (lm) {
+        ai.handLm = lm; ai.handLoading = false; ai.handError = null;
+        renderSensor();
+        return lm;
+      }).catch(function (err) {
+        ai.handLoading = false; ai.handError = err || new Error('hand model failed'); ai.handPromise = null;
+        renderSensor();
+        return null;
+      });
+    }
+    return ai.handPromise;
+  }
+
+  function ensureModelsForMode() {
+    if (!ai.active || !ai.mod) return;
+    var cm = camModeDef();
+    if (cm.face && !ai.faceLm && !ai.faceLoading && !ai.faceError) {
+      createFaceLm().then(function () { renderSensor(); }).catch(function () {
+        renderSensor();
+        setTimeout(function () { toast('얼굴 모델을 불러오지 못해 손·움직임으로 판정해요'); }, 300);
+      });
+    }
+    if (cm.hand && !ai.handLm && !ai.handLoading && !ai.handError && !ai.handPromise) {
+      createHandLm().then(function (lm) {
+        if (!lm) setTimeout(function () { toast('손 모델을 불러오지 못해 얼굴·움직임으로 판정해요'); }, 300);
+      });
+    }
+  }
+
+  /* ── 카메라 시작 / 종료 ── */
   function startCamera() {
     if (ai.loading || ai.active) return;
     ai.error = null;
@@ -1176,74 +1403,28 @@ img{max-width:100%}
       v.playsInline = true;
       var p = v.play();
       if (p && p.catch) p.catch(function () {});
-      return loadLandmarkerAndActivate();
+      return loadModelsAndActivate();
     }).catch(function (err) {
       if (ai.loading) fail(err);
     });
   }
 
-  function loadLandmarkerAndActivate() {
-    if (ai.landmarker) {
-      setCamLoading('카메라 연결하는 중…', 80);
-      return Promise.resolve().then(activateAI);
-    }
-    var chain = Promise.resolve();
-    if (!ai.mod) {
-      setCamLoading('온디바이스 AI 엔진 불러오는 중…', 10);
-      chain = chain.then(function () { return import(MP.bundle); }).then(function (mod) {
-        ai.mod = mod;
-        return mod.FilesetResolver.forVisionTasks(MP.wasm);
-      }).then(function (fileset) { ai.fileset = fileset; });
-    }
-    chain = chain.then(function () {
-      if (ai.modelBuffer) return;
-      setCamLoading('AI 모델 내려받는 중… 0%', 18);
-      return fetch(MP.model, { mode: 'cors', cache: 'force-cache' }).then(function (resp) {
-        if (!resp.ok) throw new Error('model http ' + resp.status);
-        var total = Number(resp.headers.get('content-length')) || 3758596;
-        if (!resp.body || !resp.body.getReader) return resp.arrayBuffer().then(function (buf) {
-          ai.modelBuffer = new Uint8Array(buf);
+  function loadModelsAndActivate() {
+    var cm = camModeDef();
+    return ensureMod().then(function () {
+      if (cm.face) {
+        return createFaceLm().then(function () {
+          setCamLoading('판정 준비 완료', 100);
         });
-        var reader = resp.body.getReader();
-        var chunks = [], got = 0;
-        function pump() {
-          return reader.read().then(function (r) {
-            if (r.done) return;
-            chunks.push(r.value);
-            got += r.value.length;
-            var pct = Math.min(99, Math.round(got / total * 100));
-            setCamLoading('AI 모델 내려받는 중… ' + pct + '%', 18 + 44 * Math.min(1, got / total));
-            return pump();
-          });
-        }
-        return pump().then(function () {
-          var buf = new Uint8Array(got), off = 0;
-          for (var i = 0; i < chunks.length; i++) { buf.set(chunks[i], off); off += chunks[i].length; }
-          ai.modelBuffer = buf;
-        });
+      }
+      return createHandLm().then(function (lm) {
+        if (!lm) setTimeout(function () { toast('손 모델을 불러오지 못해 움직임만으로 감지해요'); }, 500);
+        setCamLoading(lm ? '판정 준비 완료' : '움직임 센서로 준비 완료', 100);
       });
-    });
-    chain = chain.then(function () {
-      setCamLoading('얼굴 인식 AI 준비하는 중…', 66);
-      var opts = {
-        baseOptions: { modelAssetBuffer: ai.modelBuffer, delegate: 'GPU' },
-        runningMode: 'VIDEO',
-        numFaces: 1,
-        outputFaceBlendshapes: true,
-        outputFacialTransformationMatrixes: false,
-        minFaceDetectionConfidence: 0.5,
-        minFacePresenceConfidence: 0.5,
-        minTrackingConfidence: 0.5
-      };
-      return ai.mod.FaceLandmarker.createFromOptions(ai.fileset, opts).catch(function () {
-        setCamLoading('CPU 모드로 전환하는 중…', 82);
-        opts.baseOptions.delegate = 'CPU';
-        return ai.mod.FaceLandmarker.createFromOptions(ai.fileset, opts);
-      });
-    }).then(function (lm) {
-      ai.landmarker = lm;
-      setCamLoading('판정 준비 완료', 100);
+    }).then(function () {
+      if (!ai.loading) return;
       activateAI();
+      ensureModelsForMode(); /* 나머지 모델은 백그라운드로 준비 — 앱을 막지 않아요 */
     }).catch(function (err) {
       ai.loading = false;
       ai.error = err || { name: 'Error', message: 'ai load failed' };
@@ -1253,7 +1434,6 @@ img{max-width:100%}
       renderSensor();
       toast('AI를 불러오지 못했어요');
     });
-    return chain;
   }
   function v0() { return $('#camVideo'); }
 
@@ -1264,14 +1444,20 @@ img{max-width:100%}
     ai.error = null;
     ai.baseR = 0.5;
     ai.face = false; ai.blink = 0; ai.pitchDeg = null; ai.pitchDown = false; ai.blinkDown = false;
-    ai.drowsySince = null; ai.awaySince = null; ai.drowsyRecoverAt = 0; ai.faceReturnAt = 0;
+    ai.handCount = 0; ai.handPresent = false;
+    ai.motionScore = 0; ai.motionRaw = 0; ai.motionActive = false; ai.motionInit = false;
+    ai.motionPrevLuma = null; ai.motionLuma = null;
+    ai.drowsySince = null; ai.awaySince = null; ai.stillSince = null; ai.drowsyRecoverAt = 0; ai.faceReturnAt = 0;
+    ai.soft = null; ai.confirmGraceUntil = 0; ai.fast = false;
     ai.fps = 0; ai.frameCount = 0; ai.fpsWinStart = 0; ai.lastVideoTime = -1; ai.stall = 0;
+    ai.reason = '판정 준비 중…';
     aiDriving = true;
     manualOverride = false;
     startInferenceLoop();
     renderCamState();
     renderSensor();
     renderManualPill();
+    renderSoftCheck();
     save();
     toast('온디바이스 AI 판정을 시작했어요');
   }
@@ -1286,25 +1472,43 @@ img{max-width:100%}
     if (v) { try { v.pause(); } catch (e) {} v.srcObject = null; }
     ai.active = false; ai.ready = false; ai.loading = false; ai.error = null;
     ai.face = false; ai.blink = 0; ai.pitchDeg = null; ai.pitchDown = false; ai.blinkDown = false;
-    ai.fps = 0; ai.drowsySince = null; ai.awaySince = null;
+    ai.handCount = 0; ai.handPresent = false;
+    ai.motionScore = 0; ai.motionRaw = 0; ai.motionActive = false; ai.motionInit = false;
+    ai.motionPrevLuma = null; ai.motionLuma = null;
+    ai.fps = 0; ai.drowsySince = null; ai.awaySince = null; ai.stillSince = null;
+    ai.soft = null; ai.fast = false; ai.confirmGraceUntil = 0;
+    ai.reason = ai.error ? '카메라 오류' : '카메라 꺼짐';
     aiDriving = false;
     manualOverride = false;
     renderCamState();
     renderSensor();
     renderManualPill();
+    renderSoftCheck();
     if (!silent) toast('카메라를 껐어요');
   }
 
+  /* ── 추론 루프: 평소 380ms(약 2.6fps), 후보/확인 대기 중엔 220ms로 집중 ── */
   function startInferenceLoop() {
     stopInferenceLoop();
-    ai.loop = setInterval(inferTick, 250);
+    var gen = ai.loopGen;
+    function step() {
+      if (!ai.active || gen !== ai.loopGen) return;
+      var started = performance.now();
+      try { inferTick(); } catch (e) {}
+      if (!ai.active || gen !== ai.loopGen) return;
+      var target = ai.fast ? 220 : 380;
+      var spent = performance.now() - started;
+      ai.loopTimer = setTimeout(step, Math.max(40, target - spent));
+    }
+    ai.loopTimer = setTimeout(step, 80);
   }
   function stopInferenceLoop() {
-    if (ai.loop) { clearInterval(ai.loop); ai.loop = null; }
+    ai.loopGen++;
+    if (ai.loopTimer) { clearTimeout(ai.loopTimer); ai.loopTimer = null; }
   }
 
   function inferTick() {
-    if (!ai.active || !ai.landmarker) return;
+    if (!ai.active) return;
     var v = $('#camVideo');
     if (!v || v.readyState < 2 || v.videoWidth === 0) {
       ai.stall++;
@@ -1314,11 +1518,24 @@ img{max-width:100%}
     ai.stall = 0;
     if (v.currentTime === ai.lastVideoTime) return;
     ai.lastVideoTime = v.currentTime;
-    var t0 = performance.now();
-    var res = null;
-    try { res = ai.landmarker.detectForVideo(v, t0); }
-    catch (e) { return; }
-    var inferMs = performance.now() - t0;
+
+    var cm = camModeDef();
+    var tPerf = performance.now();
+    var t = Date.now();
+
+    sampleMotion(v);
+
+    var fres = null, hres = null;
+    if (cm.face && ai.faceLm) {
+      try { fres = ai.faceLm.detectForVideo(v, tPerf); } catch (e) { fres = null; }
+    }
+    if (cm.hand && ai.handLm) {
+      try { hres = ai.handLm.detectForVideo(v, tPerf); } catch (e) { hres = null; }
+    }
+    var inferMs = performance.now() - tPerf;
+    ai.inferMs = inferMs;
+    ai.lastFrameAt = t;
+
     var nowPerf = performance.now();
     ai.frameCount++;
     if (!ai.fpsWinStart) ai.fpsWinStart = nowPerf;
@@ -1327,7 +1544,50 @@ img{max-width:100%}
       ai.frameCount = 0;
       ai.fpsWinStart = nowPerf;
     }
-    handleAIResult(res, inferMs);
+
+    if (cm.face && ai.faceLm) processFaceResult(fres);
+    else { ai.face = false; ai.blink = 0; ai.blinkL = 0; ai.blinkR = 0; ai.ratio = null; ai.pitchDeg = null; ai.pitchDown = false; ai.blinkDown = false; }
+
+    if (cm.hand && ai.handLm) {
+      var hc = (hres && hres.landmarks) ? hres.landmarks.length : 0;
+      ai.handCount = hc; ai.handPresent = hc > 0;
+    } else { ai.handCount = 0; ai.handPresent = false; }
+
+    evaluateAI(t);
+    renderSensor();
+  }
+
+  /* ── 움직임 센서: 64×48로 줄인 프레임의 평균 밝기 차이 (픽셀 저장·전송 없음) ── */
+  function sampleMotion(v) {
+    if (!ai.motionCanvas) {
+      ai.motionCanvas = document.createElement('canvas');
+      ai.motionCanvas.width = W_MOTION; ai.motionCanvas.height = H_MOTION;
+      ai.motionCtx = ai.motionCanvas.getContext('2d', { willReadFrequently: true });
+    }
+    if (!ai.motionCtx) return;
+    var data;
+    try {
+      ai.motionCtx.drawImage(v, 0, 0, W_MOTION, H_MOTION);
+      data = ai.motionCtx.getImageData(0, 0, W_MOTION, H_MOTION).data;
+    } catch (e) { return; }
+    var n = W_MOTION * H_MOTION;
+    if (!ai.motionLuma) { ai.motionLuma = new Float32Array(n); ai.motionPrevLuma = null; }
+    var cur = ai.motionLuma, prev = ai.motionPrevLuma;
+    var sum = 0;
+    for (var i = 0, p = 0; i < n; i++, p += 4) {
+      var y = data[p] * 0.299 + data[p + 1] * 0.587 + data[p + 2] * 0.114;
+      cur[i] = y;
+      if (prev) sum += Math.abs(y - prev[i]);
+    }
+    var raw = prev ? sum / n : 0;
+    ai.motionPrevLuma = cur;
+    ai.motionLuma = prev || new Float32Array(n);
+    if (!ai.motionInit) { ai.motionInit = true; ai.motionRaw = raw; }
+    else ai.motionRaw = ai.motionRaw * 0.55 + raw * 0.45;
+    var score = clamp((ai.motionRaw - MOTION.noiseFloor) / MOTION.fullScale * 100, 0, 100);
+    ai.motionScore = Math.round(score);
+    if (ai.motionActive) { if (ai.motionScore < MOTION.off) ai.motionActive = false; }
+    else if (ai.motionScore >= MOTION.on) ai.motionActive = true;
   }
 
   function pitchRatioFromLandmarks(lm) {
@@ -1345,14 +1605,10 @@ img{max-width:100%}
     return r;
   }
 
-  function handleAIResult(res, inferMs) {
-    var t = Date.now();
-    ai.lastFrameAt = t;
-    ai.inferMs = inferMs;
+  function processFaceResult(res) {
     var hasFace = !!(res && res.faceLandmarks && res.faceLandmarks.length > 0);
     ai.face = hasFace;
     var blink = 0, ratio = null, deg = null, pitchDown = false, blinkDown = false;
-
     if (hasFace) {
       var cats = (res.faceBlendshapes && res.faceBlendshapes[0]) ? res.faceBlendshapes[0].categories : null;
       if (cats) {
@@ -1381,29 +1637,81 @@ img{max-width:100%}
     ai.pitchDeg = deg;
     ai.pitchDown = pitchDown;
     ai.blinkDown = blinkDown;
+  }
 
-    evaluateAI(t);
-    renderSensor();
+  /* ── 3중 OR 존재 판정 + 부드러운 확인(Soft Check) → 기록 ── */
+  function sensorFlags() {
+    var cm = camModeDef();
+    var faceP = !!(cm.face && ai.faceLm && ai.face);
+    var handP = !!(cm.hand && ai.handLm && ai.handPresent);
+    var motionP = !!ai.motionActive;
+    return { cm: cm, face: faceP, hand: handP, motion: motionP, present: faceP || handP || motionP };
+  }
+
+  /* 졸음 후보: 고개 숙임만으로는 절대 졸음 아님 —
+     (눈 감김 지속 + 필기 움직임 없음) 또는 (고개 깊게 숙임 + 움직임 거의 없음) */
+  function isDrowsyCandidate(f) {
+    if (!f.cm.face || !f.face) return false;
+    var writing = ai.motionScore >= MOTION.strong || (f.hand && ai.motionActive);
+    var lowMotion = ai.motionScore < MOTION.on;
+    var eye = ai.blinkDown && !writing;
+    var head = ai.pitchDown && lowMotion;
+    return eye || head;
+  }
+
+  function computeReason(f, th, now, drowsyCand, awayCand, stillCand) {
+    if (!ai.active) return ai.loading ? 'AI 준비 중…' : (ai.error ? '카메라 오류' : '카메라 꺼짐');
+    if (manualOverride) return '수동 시뮬레이션 중';
+    if (ai.soft) return '부드러운 확인 대기';
+    var st = S.running ? S.status : null;
+    if (st === 'drowsy') return '졸음 감지 · 고개를 들면 풀려요';
+    if (st === 'away') return '얼굴·손·움직임 모두 없음 · 자리 비움 기록 중';
+    if (st === 'phone') return '앱 이탈 감지';
+    if (st === 'break' || st === 'wait') return '판정 대기';
+    if (drowsyCand) {
+      var dEl = ai.drowsySince != null ? (now - ai.drowsySince) / 1000 : 0;
+      var dWhy = ai.blinkDown ? '눈 감김 지속' : '고개 숙임 + 움직임 적음';
+      return dWhy + ' · 졸음 후보 (' + dEl.toFixed(1) + '/' + (th.drowsyMs / 1000).toFixed(0) + '초)';
+    }
+    if (f.present) {
+      if (f.face && f.motion) return f.hand ? '얼굴·손·필기 움직임 확인' : '얼굴·움직임 감지 중';
+      if (f.face) return f.hand ? '얼굴·손 감지로 착석 유지' : '얼굴 감지로 착석 유지';
+      if (f.hand) return f.motion ? '손 감지 + 필기 움직임 확인' : '손 감지로 착석 유지';
+      if (f.motion) return '움직임 감지로 착석 유지';
+    }
+    if (stillCand) {
+      var sEl = ai.stillSince != null ? (now - ai.stillSince) / 1000 : 0;
+      return '무움직임 지속 · 확인 준비 중 (' + sEl.toFixed(1) + '/' + (th.stillMs / 1000).toFixed(0) + '초)';
+    }
+    var aEl = ai.awaySince != null ? (now - ai.awaySince) / 1000 : 0;
+    return '얼굴·손·움직임 모두 없음 (' + aEl.toFixed(1) + '/' + (th.awayMs / 1000).toFixed(0) + '초)';
   }
 
   function evaluateAI(now) {
     if (!ai.active) return;
-    var mode = MODES[S.settings.mode] || MODES.test;
-    var face = ai.face;
-    var candidate = face && (ai.blinkDown || ai.pitchDown);
+    var th = thresholds();
+    var f = sensorFlags();
+    var cm = f.cm;
+    var drowsyCand = isDrowsyCandidate(f);
+    var awayCand = !f.present;
+    var stillCand = !!(cm.still && !awayCand && !drowsyCand && !ai.motionActive && ai.motionScore < MOTION.off);
+    var grace = now < (ai.confirmGraceUntil || 0);
 
-    if (face) ai.awaySince = null;
-    else if (ai.awaySince == null) ai.awaySince = now;
+    if (awayCand && !grace) { if (ai.awaySince == null) ai.awaySince = now; } else ai.awaySince = null;
+    if (drowsyCand && !grace) { if (ai.drowsySince == null) ai.drowsySince = now; } else ai.drowsySince = null;
+    if (stillCand && !grace) { if (ai.stillSince == null) ai.stillSince = now; } else ai.stillSince = null;
 
-    if (candidate) { if (ai.drowsySince == null) ai.drowsySince = now; }
-    else ai.drowsySince = null;
-
-    if (!S.running || !aiDriving) return;
+    if (!S.running || !aiDriving || manualOverride) {
+      if (ai.soft) { ai.soft = null; renderSoftCheck(); }
+      ai.fast = false;
+      ai.reason = computeReason(f, th, now, drowsyCand, awayCand, stillCand);
+      return;
+    }
     var st = S.status;
-    if (st === 'break' || st === 'wait') return;
 
     if (st === 'drowsy') {
-      if (!candidate) {
+      var recovered = !drowsyCand || (f.motion && ai.motionScore >= MOTION.strong);
+      if (recovered) {
         if (!ai.drowsyRecoverAt) ai.drowsyRecoverAt = now + 1500;
         if (now >= ai.drowsyRecoverAt) {
           ai.drowsyRecoverAt = 0;
@@ -1411,28 +1719,111 @@ img{max-width:100%}
           toast('고개를 들었어요 · 순공 다시 시작');
         }
       } else ai.drowsyRecoverAt = 0;
+      ai.reason = computeReason(f, th, now, drowsyCand, awayCand, stillCand);
       return;
     }
     if (st === 'away') {
-      if (face) {
+      if (f.present) {
         if (!ai.faceReturnAt) ai.faceReturnAt = now + 1200;
         if (now >= ai.faceReturnAt) {
           ai.faceReturnAt = 0;
           setStatus('study', { byAI: true, silent: true });
-          toast('다시 얼굴이 보여요 · 순공 다시 시작');
+          toast('다시 모습이 보여요 · 순공 다시 시작');
         }
       } else ai.faceReturnAt = 0;
+      ai.reason = computeReason(f, th, now, drowsyCand, awayCand, stillCand);
       return;
     }
-    if (st !== 'study') return;
+    if (st !== 'study') {
+      ai.fast = false;
+      ai.reason = computeReason(f, th, now, drowsyCand, awayCand, stillCand);
+      return;
+    }
 
-    if (candidate && ai.drowsySince != null && now - ai.drowsySince >= mode.drowsyMs) {
-      setStatus('drowsy', { byAI: true });
+    /* 확인 카드(Soft Check) 대기 중 */
+    if (ai.soft) {
+      var cancel = false;
+      if (ai.soft.kind === 'away' && f.present) cancel = true;
+      else if (ai.soft.kind === 'drowsy' && !drowsyCand) cancel = true;
+      else if (ai.soft.kind === 'still' && (ai.motionActive || drowsyCand)) cancel = true;
+      if (cancel) {
+        ai.soft = null; ai.fast = false;
+        ai.awaySince = null; ai.drowsySince = null; ai.stillSince = null;
+        ai.reason = computeReason(f, th, now, drowsyCand, awayCand, stillCand);
+        renderSoftCheck();
+        return;
+      }
+      if (now >= ai.soft.deadline) {
+        var target = ai.soft.target;
+        ai.soft = null; ai.fast = false;
+        ai.awaySince = null; ai.drowsySince = null; ai.stillSince = null;
+        renderSoftCheck();
+        setStatus(target, { byAI: true });
+        ai.reason = computeReason(f, th, now, drowsyCand, awayCand, stillCand);
+        return;
+      }
+      ai.fast = true;
+      ai.reason = '부드러운 확인 대기';
       return;
     }
-    if (!face && ai.awaySince != null && now - ai.awaySince >= mode.awayMs) {
-      setStatus('away', { byAI: true });
+
+    if (drowsyCand && ai.drowsySince != null && now - ai.drowsySince >= th.drowsyMs) {
+      showSoft('drowsy', 'drowsy', th, now);
+    } else if (awayCand && ai.awaySince != null && now - ai.awaySince >= th.awayMs) {
+      showSoft('away', 'away', th, now);
+    } else if (stillCand && ai.stillSince != null && now - ai.stillSince >= th.stillMs) {
+      showSoft('still', 'drowsy', th, now);
     }
+
+    ai.fast = !!(ai.soft || (drowsyCand && ai.drowsySince != null) || (awayCand && ai.awaySince != null) || (stillCand && ai.stillSince != null));
+    ai.reason = computeReason(f, th, now, drowsyCand, awayCand, stillCand);
+  }
+
+  function showSoft(kind, target, th, now) {
+    if (ai.soft) return;
+    ai.soft = { kind: kind, target: target, t0: now, deadline: now + th.softMs };
+    ai.fast = true;
+    vibrate(90);
+    renderSoftCheck();
+    renderSensor();
+  }
+
+  function confirmSoft() {
+    if (!ai.soft) return;
+    var now = Date.now();
+    var kind = ai.soft.kind;
+    var th = thresholds();
+    var grace = kind === 'away' ? th.awayMs : (kind === 'drowsy' ? th.drowsyMs : th.stillMs);
+    ai.confirmGraceUntil = now + Math.max(3000, grace);
+    ai.awaySince = null; ai.drowsySince = null; ai.stillSince = null;
+    ai.soft = null; ai.fast = false;
+    vibrate(40);
+    renderSoftCheck();
+    renderSensor();
+    toast('집중 확인 완료 · 순공 그대로 이어가요');
+  }
+
+  var softShownKey = '';
+  function renderSoftCheck() {
+    var el = $('#softCheck');
+    if (!el) return;
+    var s = ai.soft;
+    if (!s || manualOverride || !S.running || S.status !== 'study' || !aiDriving) {
+      if (!el.hidden) el.hidden = true;
+      softShownKey = '';
+      return;
+    }
+    var th = thresholds();
+    var key = s.kind + ':' + s.target;
+    if (softShownKey !== key) {
+      softShownKey = key;
+      $('#softSubLead').textContent = s.kind === 'still' ? '가만히 계셨네요 · 가볍게 탭해 주세요 · ' : '가볍게 탭해 주세요 · ';
+      $('#softSubKind').textContent = s.target === 'away' ? '자리 비움' : '졸음';
+    }
+    var remain = Math.max(0, s.deadline - Date.now());
+    $('#softCount').textContent = Math.ceil(remain / 1000);
+    $('#softBar').style.width = clamp(remain / Math.max(1, th.softMs) * 100, 0, 100).toFixed(1) + '%';
+    el.hidden = false;
   }
 
   /* ══════════════════════════════════════════════════════════════
@@ -1563,7 +1954,7 @@ img{max-width:100%}
       phTitle.innerHTML = '카메라·AI를 시작하지 못했어요';
       phSub.textContent = camErrorText(ai.error);
     } else {
-      phTitle.innerHTML = '카메라를 켜면 <strong>이 기기 안에서만</strong> AI가 졸음·자리 비움을 살펴요';
+      phTitle.innerHTML = '카메라를 켜면 <strong>이 기기 안에서만</strong> AI가 얼굴·손·움직임으로 졸음·자리 비움을 살펴요';
       phSub.textContent = '영상 전송 0건 · 서버 없음 · 온디바이스 AI';
     }
     load.hidden = !isLoading;
@@ -1600,52 +1991,109 @@ img{max-width:100%}
     $('#focusCoverText').textContent = info ? info.label + ' · 미리보기 숨김' : '미리보기 숨김';
     var sp = $('#camSensorPill');
     if (ai.active && S.settings.showSensor) {
+      var cm = camModeDef();
       sp.hidden = false;
-      sp.textContent = (ai.face ? '얼굴 ✓' : '얼굴 ✗') + ' · 눈 ' + Math.round(ai.blink * 100) + '%';
+      var faceTxt = cm.face ? (ai.face ? '얼굴 ✓' : '얼굴 ✗') : '얼굴 –';
+      var handTxt = !cm.hand ? '손 –' : (ai.handLm ? (ai.handCount > 0 ? '손 ' + ai.handCount + '개' : '손 ✗') : '손 …');
+      sp.textContent = faceTxt + ' · ' + handTxt + ' · 움직임 ' + ai.motionScore + '%';
     } else sp.hidden = true;
+  }
+
+  function renderCamMode() {
+    var cm = camModeDef();
+    $$('#camModePills .cm-pill').forEach(function (b) {
+      var on = b.getAttribute('data-cam-mode') === S.settings.camMode;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
+    var hint = $('#camModeHint');
+    if (hint) hint.textContent = cm.hint;
+  }
+
+  function setCamMode(m) {
+    if (!CAM_MODES[m] || S.settings.camMode === m) return;
+    S.settings.camMode = m;
+    ai.awaySince = null; ai.drowsySince = null; ai.stillSince = null; ai.confirmGraceUntil = 0;
+    ai.soft = null; ai.fast = false;
+    ai.faceError = null; ai.handError = null;
+    save();
+    renderCamMode();
+    renderSoftCheck();
+    if (ai.active) ensureModelsForMode();
+    renderSensor();
+    toast(CAM_MODES[m].label + ' 모드로 설정했어요');
   }
 
   function renderSensor() {
     var panel = $('#sensorPanel');
     panel.hidden = !S.settings.showSensor;
     if (!S.settings.showSensor) return;
-    var mode = MODES[S.settings.mode] || MODES.test;
+    var th = thresholds();
+    var cm = camModeDef();
     var stEl = $('#sensorState');
     var now = Date.now();
 
     var faceEl = $('#sFace');
     if (!ai.active) {
       stEl.textContent = ai.loading ? 'AI 준비 중…' : (ai.error ? '카메라 오류' : '카메라 꺼짐');
-      faceEl.textContent = '—'; faceEl.className = '';
-      $('#sBlink').textContent = '—'; $('#sBlink').className = '';
-      $('#sPitch').textContent = '—'; $('#sPitch').className = '';
-      $('#sFps').textContent = '—'; $('#sFps').className = '';
-      $('#mBlink').style.width = '0%';
-      $('#mPitch').style.width = '0%';
+      ['#sFace', '#sHand', '#sMotion', '#sBlink', '#sPitch', '#sFps'].forEach(function (sel) {
+        var el = $(sel); if (el) { el.textContent = '—'; el.className = ''; }
+      });
+      $('#sReason').textContent = ai.loading ? 'AI 준비 중…' : (ai.error ? '카메라 오류' : '카메라 꺼짐');
+      $('#mBlink').style.width = '0%'; $('#mBlink').className = '';
+      $('#mPitch').style.width = '0%'; $('#mPitch').className = '';
+      $('#mMotion').style.width = '0%'; $('#mMotion').className = '';
       $('#mBlinkTxt').textContent = '0%';
-      $('#mPitchTxt').textContent = '정상';
-      $('#candDrowsy').textContent = '0.0 / ' + (mode.drowsyMs / 1000).toFixed(1) + '초';
-      $('#candAway').textContent = '0.0 / ' + (mode.awayMs / 1000).toFixed(1) + '초';
+      $('#mPitchTxt').textContent = '—';
+      $('#mMotionTxt').textContent = '정지';
+      $('#candDrowsy').textContent = '0.0 / ' + (th.drowsyMs / 1000).toFixed(1) + '초';
+      $('#candAway').textContent = '0.0 / ' + (th.awayMs / 1000).toFixed(1) + '초';
       $('#candDrowsyRow').classList.remove('is-hot');
       $('#candAwayRow').classList.remove('is-hot');
-      $('#sensorNote').textContent = '카메라를 켜면 여기서 AI가 내 얼굴을 어떻게 읽는지 실시간으로 볼 수 있어요.';
+      $('#sensorNote').textContent = '카메라를 켜면 여기서 AI가 내 얼굴·손·움직임을 어떻게 읽는지 실시간으로 볼 수 있어요.';
       return;
     }
 
-    var cand = ai.face && (ai.blinkDown || ai.pitchDown);
+    var f = sensorFlags();
+    var drowsyCand = isDrowsyCandidate(f);
+    var awayCand = !f.present;
+    var stillCand = !!(cm.still && !awayCand && !drowsyCand && !ai.motionActive && ai.motionScore < MOTION.off);
+
     if (manualOverride) stEl.textContent = '수동 시뮬레이션';
-    else if (cand) stEl.textContent = '졸음 후보 감지';
-    else if (!ai.face && ai.awaySince != null) stEl.textContent = '자리 비움 후보';
+    else if (ai.soft) stEl.textContent = '확인 대기';
+    else if (S.running && S.status === 'drowsy') stEl.textContent = '졸음 기록 중';
+    else if (S.running && S.status === 'away') stEl.textContent = '자리 비움 기록 중';
+    else if (drowsyCand) stEl.textContent = '졸음 후보 감지';
+    else if (awayCand && ai.awaySince != null) stEl.textContent = '자리 비움 후보';
     else stEl.textContent = '판정 중';
 
-    if (ai.face) { faceEl.textContent = '✅ 감지됨'; faceEl.className = 'ok'; }
+    /* 얼굴 */
+    if (!cm.face) { faceEl.textContent = '사용 안 함'; faceEl.className = ''; }
+    else if (!ai.faceLm) { faceEl.textContent = ai.faceError ? '모델 오류' : '불러오는 중…'; faceEl.className = ai.faceError ? 'warn' : ''; }
+    else if (ai.face) { faceEl.textContent = '✅ 감지됨'; faceEl.className = 'ok'; }
     else { faceEl.textContent = '❌ 없음'; faceEl.className = 'no'; }
 
+    /* 손 */
+    var handEl = $('#sHand');
+    if (!cm.hand) { handEl.textContent = '사용 안 함'; handEl.className = ''; }
+    else if (!ai.handLm) { handEl.textContent = ai.handError ? '모델 오류' : '불러오는 중…'; handEl.className = ai.handError ? 'warn' : ''; }
+    else if (ai.handCount > 0) { handEl.textContent = ai.handCount + '개 감지'; handEl.className = 'ok'; }
+    else { handEl.textContent = '없음'; handEl.className = ''; }
+
+    /* 움직임 */
+    var motEl = $('#sMotion');
+    motEl.textContent = ai.motionScore + '%';
+    motEl.className = ai.motionActive ? 'ok' : '';
+    $('#mMotion').style.width = clamp(ai.motionScore, 0, 100) + '%';
+    $('#mMotion').className = '';
+    $('#mMotionTxt').textContent = ai.motionActive ? '활동' : '정지';
+
+    /* 눈 감김 · 고개 */
     var blinkPct = Math.round(ai.blink * 100);
-    $('#sBlink').textContent = blinkPct + '%';
-    $('#sBlink').className = ai.blinkDown ? 'warn' : '';
+    $('#sBlink').textContent = cm.face ? blinkPct + '%' : '—';
+    $('#sBlink').className = (cm.face && ai.blinkDown) ? 'warn' : '';
     $('#mBlink').style.width = clamp(ai.blink / 0.55 * 100, 0, 100) + '%';
-    $('#mBlink').className = ai.blinkDown ? 'warn' : '';
+    $('#mBlink').className = (cm.face && ai.blinkDown) ? 'warn' : '';
     $('#mBlinkTxt').textContent = blinkPct + '%';
 
     if (ai.pitchDeg == null) {
@@ -1664,16 +2112,19 @@ img{max-width:100%}
     $('#sFps').textContent = ai.fps ? ai.fps.toFixed(1) + ' fps' : '측정 중…';
     $('#sFps').className = ai.fps ? 'ok' : '';
 
-    var drowsyElapsed = ai.drowsySince != null ? (now - ai.drowsySince) / 1000 : 0;
-    var awayElapsed = (!ai.face && ai.awaySince != null) ? (now - ai.awaySince) / 1000 : 0;
-    $('#candDrowsy').textContent = drowsyElapsed.toFixed(1) + ' / ' + (mode.drowsyMs / 1000).toFixed(1) + '초';
-    $('#candAway').textContent = awayElapsed.toFixed(1) + ' / ' + (mode.awayMs / 1000).toFixed(1) + '초';
+    $('#sReason').textContent = computeReason(f, th, now, drowsyCand, awayCand, stillCand);
+
+    var drowsyElapsed = (th.drowsyMs && ai.drowsySince != null) ? (now - ai.drowsySince) / 1000 : 0;
+    var awayElapsed = (awayCand && ai.awaySince != null) ? (now - ai.awaySince) / 1000 : 0;
+    if (!th.drowsyMs) $('#candDrowsy').textContent = '얼굴 모드 아님';
+    else $('#candDrowsy').textContent = drowsyElapsed.toFixed(1) + ' / ' + (th.drowsyMs / 1000).toFixed(1) + '초';
+    $('#candAway').textContent = awayElapsed.toFixed(1) + ' / ' + (th.awayMs / 1000).toFixed(1) + '초';
     $('#candDrowsyRow').classList.toggle('is-hot', drowsyElapsed > 0);
     $('#candAwayRow').classList.toggle('is-hot', awayElapsed > 0);
 
     if (manualOverride) $('#sensorNote').textContent = '수동 시뮬레이션 중이라 AI 자동 판정이 멈춰 있어요. AI 자동 판정으로 복귀를 누르면 다시 판정해요.';
-    else if (S.running) $('#sensorNote').textContent = '최근 추론 ' + (ai.inferMs ? ai.inferMs.toFixed(0) + 'ms' : '—') + ' · 초당 약 4회 가볍게 분석해요.';
-    else $('#sensorNote').textContent = 'AI가 내 얼굴을 읽고 있어요. "공부 시작"을 누르면 이 판정으로 순공·졸음·자리 비움을 기록해요.';
+    else if (S.running) $('#sensorNote').textContent = '최근 추론 ' + (ai.inferMs ? ai.inferMs.toFixed(0) + 'ms' : '—') + ' · 평소 초당 2~3회, 확인이 필요할 때만 더 자주 살펴봐요.';
+    else $('#sensorNote').textContent = 'AI가 얼굴·손·움직임을 읽고 있어요. "공부 시작"을 누르면 이 판정으로 순공·졸음·자리 비움을 기록해요.';
 
     renderCamOverlay();
   }
@@ -1685,6 +2136,7 @@ img{max-width:100%}
     renderBanner();
     updateWakeChip();
     renderCamOverlay();
+    renderSoftCheck();
     if (activeTab === 'report') renderReport(now);
   }
 
@@ -2289,9 +2741,15 @@ img{max-width:100%}
         });
         save();
         renderSensor();
+        renderSoftCheck();
         toast(MODES[m].label + '로 설정했어요 (' + (MODES[m].drowsyMs / 1000) + '초 · ' + (MODES[m].awayMs / 1000) + '초)');
       });
     });
+    // 공부 스타일 모드 (3중 판정) + 부드러운 확인 카드
+    $$('#camModePills .cm-pill').forEach(function (b) {
+      b.addEventListener('click', function () { setCamMode(b.getAttribute('data-cam-mode')); });
+    });
+    $('#btnSoftConfirm').addEventListener('click', confirmSoft);
     // simulation
     $$('.sim-btn').forEach(function (b) {
       b.addEventListener('click', function () { simulate(b.getAttribute('data-sim')); });
@@ -2299,8 +2757,10 @@ img{max-width:100%}
     $('#btnAiResume').addEventListener('click', function () {
       manualOverride = false;
       aiDriving = true;
-      ai.drowsySince = null; ai.awaySince = null; ai.drowsyRecoverAt = 0; ai.faceReturnAt = 0;
+      ai.drowsySince = null; ai.awaySince = null; ai.stillSince = null; ai.drowsyRecoverAt = 0; ai.faceReturnAt = 0;
+      ai.soft = null; ai.fast = false; ai.confirmGraceUntil = 0;
       renderManualPill();
+      renderSoftCheck();
       if (S.running) setStatus('study');
       renderSensor();
       toast('AI 자동 판정으로 돌아왔어요');
@@ -2378,6 +2838,7 @@ img{max-width:100%}
       x.setAttribute('aria-checked', on ? 'true' : 'false');
     });
     initEvents();
+    renderCamMode();
     renderSubjectChips();
     updateWakeChip();
     renderCamState();
@@ -2405,19 +2866,29 @@ img{max-width:100%}
     renderControls();
     renderBanner();
     if (ai.active) renderSensor();
+    if (ai.soft) renderSoftCheck();
     if (activeTab === 'report' && S.running && tickCount % 8 === 0) renderReport(now);
   }
 
   // debug / verification hook (read-only snapshot)
   window.__SG = {
     version: 2,
+    engine: '3way',
     state: function () { return JSON.parse(JSON.stringify(S)); },
     stats: function () { return computeStats(); },
+    thresholds: function () { return thresholds(); },
     ai: function () {
       return {
         active: ai.active, loading: ai.loading, error: ai.error ? (ai.error.name || 'error') : null,
         face: ai.face, blink: ai.blink, pitchDeg: ai.pitchDeg, pitchDown: ai.pitchDown, blinkDown: ai.blinkDown,
-        fps: ai.fps, inferMs: ai.inferMs, drowsySince: ai.drowsySince, awaySince: ai.awaySince,
+        faceReady: !!ai.faceLm, faceLoading: ai.faceLoading, faceError: ai.faceError ? (ai.faceError.message || 'error') : null,
+        handCount: ai.handCount, handPresent: ai.handPresent,
+        handReady: !!ai.handLm, handLoading: ai.handLoading, handError: ai.handError ? (ai.handError.message || 'error') : null,
+        motion: ai.motionScore, motionRaw: ai.motionRaw, motionActive: ai.motionActive,
+        soft: ai.soft ? { kind: ai.soft.kind, target: ai.soft.target, deadline: ai.soft.deadline } : null,
+        confirmGraceUntil: ai.confirmGraceUntil, reason: ai.reason, fast: ai.fast,
+        thresholds: thresholds(),
+        fps: ai.fps, inferMs: ai.inferMs, drowsySince: ai.drowsySince, awaySince: ai.awaySince, stillSince: ai.stillSince,
         baseR: ai.baseR, manualOverride: manualOverride, aiDriving: aiDriving
       };
     },
