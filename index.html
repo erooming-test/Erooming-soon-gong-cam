@@ -206,6 +206,9 @@ img{max-width:100%}
 .meter i{display:block;height:100%;width:0;border-radius:6px;background:var(--accent);transition:width .18s linear}
 .meter i.warn{background:var(--drowsy)}
 .sensor-bar-row em{font-style:normal;font-size:11px;font-weight:700;color:var(--text);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+#sBlink{font-size:12px;line-height:1.25;letter-spacing:-0.01em}
+.sensor-ear{margin-top:6px;font-size:10.5px;font-weight:600;color:var(--text-dim);font-variant-numeric:tabular-nums;line-height:1.4}
+.sensor-ear.warn{color:#FCD34D;font-weight:700}
 .sensor-cand{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .cand-row{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:7px 10px;display:flex;flex-direction:column;gap:2px}
 .cand-row span{font-size:10.5px;color:var(--text-dim);font-weight:600}
@@ -503,6 +506,7 @@ img{max-width:100%}
           </div>
           <div class="sensor-reason"><span>현재 판정 이유</span><b id="sReason">카메라 꺼짐</b></div>
           <div class="sensor-bar-row"><span>눈 감김</span><div class="meter"><i id="mBlink"></i></div><em id="mBlinkTxt">0%</em></div>
+          <div class="sensor-ear" id="sEar">EAR —</div>
           <div class="sensor-bar-row"><span>고개 숙임</span><div class="meter"><i id="mPitch"></i></div><em id="mPitchTxt">정상</em></div>
           <div class="sensor-bar-row"><span>움직임</span><div class="meter"><i id="mMotion"></i></div><em id="mMotionTxt">정지</em></div>
           <div class="sensor-cand">
@@ -1191,7 +1195,8 @@ img{max-width:100%}
     faceLm: null, faceBuffer: null, faceLoading: false, faceError: null, facePromise: null,
     handLm: null, handBuffer: null, handLoading: false, handError: null, handPromise: null,
     stream: null, loopTimer: null, loopGen: 0,
-    face: false, blink: 0, blinkL: 0, blinkR: 0,
+    face: false, blink: 0, blinkL: 0, blinkR: 0, blinkMax: 0,
+    earL: null, earR: null, earAvg: null, blinkReason: '',
     ratio: null, pitchDeg: null, pitchDown: false, blinkDown: false,
     baseR: 0.5,
     handCount: 0, handPresent: false,
@@ -1443,7 +1448,7 @@ img{max-width:100%}
     ai.ready = true;
     ai.error = null;
     ai.baseR = 0.5;
-    ai.face = false; ai.blink = 0; ai.pitchDeg = null; ai.pitchDown = false; ai.blinkDown = false;
+    ai.face = false; ai.blink = 0; ai.blinkL = 0; ai.blinkR = 0; ai.blinkMax = 0; ai.earL = null; ai.earR = null; ai.earAvg = null; ai.blinkReason = ''; ai.pitchDeg = null; ai.pitchDown = false; ai.blinkDown = false;
     ai.handCount = 0; ai.handPresent = false;
     ai.motionScore = 0; ai.motionRaw = 0; ai.motionActive = false; ai.motionInit = false;
     ai.motionPrevLuma = null; ai.motionLuma = null;
@@ -1471,7 +1476,7 @@ img{max-width:100%}
     var v = $('#camVideo');
     if (v) { try { v.pause(); } catch (e) {} v.srcObject = null; }
     ai.active = false; ai.ready = false; ai.loading = false; ai.error = null;
-    ai.face = false; ai.blink = 0; ai.pitchDeg = null; ai.pitchDown = false; ai.blinkDown = false;
+    ai.face = false; ai.blink = 0; ai.blinkL = 0; ai.blinkR = 0; ai.blinkMax = 0; ai.earL = null; ai.earR = null; ai.earAvg = null; ai.blinkReason = ''; ai.pitchDeg = null; ai.pitchDown = false; ai.blinkDown = false;
     ai.handCount = 0; ai.handPresent = false;
     ai.motionScore = 0; ai.motionRaw = 0; ai.motionActive = false; ai.motionInit = false;
     ai.motionPrevLuma = null; ai.motionLuma = null;
@@ -1546,7 +1551,7 @@ img{max-width:100%}
     }
 
     if (cm.face && ai.faceLm) processFaceResult(fres);
-    else { ai.face = false; ai.blink = 0; ai.blinkL = 0; ai.blinkR = 0; ai.ratio = null; ai.pitchDeg = null; ai.pitchDown = false; ai.blinkDown = false; }
+    else { ai.face = false; ai.blink = 0; ai.blinkL = 0; ai.blinkR = 0; ai.blinkMax = 0; ai.earL = null; ai.earR = null; ai.earAvg = null; ai.blinkReason = ''; ai.ratio = null; ai.pitchDeg = null; ai.pitchDown = false; ai.blinkDown = false; }
 
     if (cm.hand && ai.handLm) {
       var hc = (hres && hres.landmarks) ? hres.landmarks.length : 0;
@@ -1605,23 +1610,52 @@ img{max-width:100%}
     return r;
   }
 
+  /* 두 랜드마크의 2D 거리(이미지 정규화 좌표) */
+  function lmDist(a, b) {
+    if (!a || !b) return null;
+    var dx = a.x - b.x, dy = a.y - b.y;
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+
+  /* Eye Aspect Ratio: 눈 위·아래 거리 ÷ 눈 양끝 거리 (뜨면 ~0.25↑, 감으면 ~0.15↓) */
+  function eyeEar(lm, topIdx, botIdx, outIdx, inIdx) {
+    if (!lm || lm.length <= Math.max(topIdx, botIdx, outIdx, inIdx)) return null;
+    var v = lmDist(lm[topIdx], lm[botIdx]);
+    var h = lmDist(lm[outIdx], lm[inIdx]);
+    if (v == null || h == null || h <= 0.001) return null;
+    var r = v / h;
+    return isFinite(r) ? r : null;
+  }
+
   function processFaceResult(res) {
     var hasFace = !!(res && res.faceLandmarks && res.faceLandmarks.length > 0);
     ai.face = hasFace;
-    var blink = 0, ratio = null, deg = null, pitchDown = false, blinkDown = false;
+    var blink = 0, blinkMax = 0, blinkAvg = 0, ratio = null, deg = null, pitchDown = false, blinkDown = false;
+    var bl = 0, br = 0, earL = null, earR = null, avgEar = null, minEar = null, blinkReason = '';
     if (hasFace) {
+      var lm = res.faceLandmarks[0];
       var cats = (res.faceBlendshapes && res.faceBlendshapes[0]) ? res.faceBlendshapes[0].categories : null;
       if (cats) {
-        var bl = 0, br = 0;
         for (var i = 0; i < cats.length; i++) {
           if (cats[i].categoryName === 'eyeBlinkLeft') bl = cats[i].score;
           else if (cats[i].categoryName === 'eyeBlinkRight') br = cats[i].score;
         }
-        ai.blinkL = bl; ai.blinkR = br;
-        blink = (bl + br) / 2;
-        blinkDown = blink > 0.55;
       }
-      ratio = pitchRatioFromLandmarks(res.faceLandmarks[0]);
+      ai.blinkL = bl; ai.blinkR = br;
+      blinkAvg = (bl + br) / 2;
+      blinkMax = Math.max(bl, br);
+      /* 45° 위 대각선처럼 한쪽 눈이 원근으로 찌그러져 blendshape 점수가 낮게 나와도
+         눈꺼풀 랜드마크 거리(EAR)로 한쪽이라도 완전히 감히면 잡는다 */
+      earL = eyeEar(lm, 159, 145, 33, 133);
+      earR = eyeEar(lm, 386, 374, 362, 263);
+      if (earL != null && earR != null) { avgEar = (earL + earR) / 2; minEar = Math.min(earL, earR); }
+      var blendClosed = (blinkMax >= 0.42) || (blinkAvg >= 0.38);
+      var earClosed = (earL != null && earR != null) && (avgEar < 0.21 || minEar < 0.19);
+      blinkDown = blendClosed || earClosed;
+      blinkReason = (blendClosed && earClosed) ? 'both' : (blendClosed ? 'blend' : (earClosed ? 'ear' : ''));
+      /* 표시용 눈 감김 값: 평균과 최대값(0.92배로 눌러 과장 방지) 중 큰 쪽 — 한쪽 눈만 감겨도 미터가 반응 */
+      blink = Math.max(blinkAvg, blinkMax * 0.92);
+      ratio = pitchRatioFromLandmarks(lm);
       if (ratio != null) {
         if (!ai.baseR) ai.baseR = 0.5;
         if (!blinkDown && Math.abs(ratio - ai.baseR) < 0.035) {
@@ -1632,7 +1666,11 @@ img{max-width:100%}
         pitchDown = deg > 25;
       }
     }
+    ai.blinkL = bl; ai.blinkR = br;
     ai.blink = blink;
+    ai.blinkMax = blinkMax;
+    ai.earL = earL; ai.earR = earR; ai.earAvg = avgEar;
+    ai.blinkReason = blinkReason;
     ai.ratio = ratio;
     ai.pitchDeg = deg;
     ai.pitchDown = pitchDown;
@@ -1649,10 +1687,11 @@ img{max-width:100%}
   }
 
   /* 졸음 후보: 고개 숙임만으로는 절대 졸음 아님 —
-     (눈 감김 지속 + 필기 움직임 없음) 또는 (고개 깊게 숙임 + 움직임 거의 없음) */
+     (눈 감김 지속 + 충분한 필기 움직임 없음) 또는 (고개 깊게 숙임 + 움직임 거의 없음).
+     손이 화면에 걸쳐 있기만 해도(움직임 없음) 눈 감김이 지워지지 않도록 '강한 움직임'만 필기로 인정한다. */
   function isDrowsyCandidate(f) {
     if (!f.cm.face || !f.face) return false;
-    var writing = ai.motionScore >= MOTION.strong || (f.hand && ai.motionActive);
+    var writing = ai.motionScore >= MOTION.strong;
     var lowMotion = ai.motionScore < MOTION.on;
     var eye = ai.blinkDown && !writing;
     var head = ai.pitchDown && lowMotion;
@@ -1814,10 +1853,13 @@ img{max-width:100%}
       return;
     }
     var th = thresholds();
-    var key = s.kind + ':' + s.target;
+    var eyeLead = s.kind === 'drowsy' && ai.blinkDown;
+    var key = s.kind + ':' + s.target + (s.kind === 'drowsy' ? ':' + (eyeLead ? 'eye' : 'head') : '');
     if (softShownKey !== key) {
       softShownKey = key;
-      $('#softSubLead').textContent = s.kind === 'still' ? '가만히 계셨네요 · 가볍게 탭해 주세요 · ' : '가볍게 탭해 주세요 · ';
+      if (s.kind === 'still') $('#softSubLead').textContent = '가만히 계셨네요 · 가볍게 탭해 주세요 · ';
+      else if (eyeLead) $('#softSubLead').textContent = '눈을 감고 계신가요? 생각 정리 중이면 탭해 주세요 · ';
+      else $('#softSubLead').textContent = '가볍게 탭해 주세요 · ';
       $('#softSubKind').textContent = s.target === 'away' ? '자리 비움' : '졸음';
     }
     var remain = Math.max(0, s.deadline - Date.now());
@@ -2040,6 +2082,7 @@ img{max-width:100%}
         var el = $(sel); if (el) { el.textContent = '—'; el.className = ''; }
       });
       $('#sReason').textContent = ai.loading ? 'AI 준비 중…' : (ai.error ? '카메라 오류' : '카메라 꺼짐');
+      var earReset = $('#sEar'); if (earReset) { earReset.textContent = 'EAR —'; earReset.className = 'sensor-ear'; }
       $('#mBlink').style.width = '0%'; $('#mBlink').className = '';
       $('#mPitch').style.width = '0%'; $('#mPitch').className = '';
       $('#mMotion').style.width = '0%'; $('#mMotion').className = '';
@@ -2090,11 +2133,24 @@ img{max-width:100%}
 
     /* 눈 감김 · 고개 */
     var blinkPct = Math.round(ai.blink * 100);
-    $('#sBlink').textContent = cm.face ? blinkPct + '%' : '—';
+    var lPct = Math.round((ai.blinkL || 0) * 100), rPct = Math.round((ai.blinkR || 0) * 100);
+    var blinkTxt = blinkPct + '% (L' + lPct + '/R' + rPct + ')';
+    if (ai.blinkReason === 'ear' || ai.blinkReason === 'both') blinkTxt += ' · EAR';
+    $('#sBlink').textContent = cm.face ? blinkTxt : '—';
     $('#sBlink').className = (cm.face && ai.blinkDown) ? 'warn' : '';
-    $('#mBlink').style.width = clamp(ai.blink / 0.55 * 100, 0, 100) + '%';
+    $('#mBlink').style.width = clamp(ai.blink / 0.42 * 100, 0, 100) + '%';
     $('#mBlink').className = (cm.face && ai.blinkDown) ? 'warn' : '';
     $('#mBlinkTxt').textContent = blinkPct + '%';
+    var earEl = $('#sEar');
+    if (earEl) {
+      if (cm.face && ai.face && ai.earAvg != null) {
+        earEl.textContent = 'EAR ' + ai.earAvg.toFixed(2) + ' (L ' + ai.earL.toFixed(2) + ' / R ' + ai.earR.toFixed(2) + ') · 닫힘 기준 < 0.21';
+        earEl.className = 'sensor-ear' + ((ai.blinkReason === 'ear' || ai.blinkReason === 'both') ? ' warn' : '');
+      } else {
+        earEl.textContent = 'EAR —';
+        earEl.className = 'sensor-ear';
+      }
+    }
 
     if (ai.pitchDeg == null) {
       $('#sPitch').textContent = '—'; $('#sPitch').className = '';
@@ -2880,7 +2936,9 @@ img{max-width:100%}
     ai: function () {
       return {
         active: ai.active, loading: ai.loading, error: ai.error ? (ai.error.name || 'error') : null,
-        face: ai.face, blink: ai.blink, pitchDeg: ai.pitchDeg, pitchDown: ai.pitchDown, blinkDown: ai.blinkDown,
+        face: ai.face, blink: ai.blink, blinkL: ai.blinkL, blinkR: ai.blinkR, blinkMax: ai.blinkMax,
+        earL: ai.earL, earR: ai.earR, earAvg: ai.earAvg, blinkReason: ai.blinkReason,
+        pitchDeg: ai.pitchDeg, pitchDown: ai.pitchDown, blinkDown: ai.blinkDown,
         faceReady: !!ai.faceLm, faceLoading: ai.faceLoading, faceError: ai.faceError ? (ai.faceError.message || 'error') : null,
         handCount: ai.handCount, handPresent: ai.handPresent,
         handReady: !!ai.handLm, handLoading: ai.handLoading, handError: ai.handError ? (ai.handError.message || 'error') : null,
