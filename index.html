@@ -425,6 +425,28 @@ img{max-width:100%}
 .vibe-tip{margin:8px 0 0;font-size:11px;color:var(--text-muted);line-height:1.45}
 .vibe-note{margin:4px 0 0;font-size:11px;color:#FCD34D;line-height:1.4}
 
+/* ── v2.4 다른 폰 감지: 빠른 설정 토글 · 센서 행 · 미리보기 경고 뱃지 · 결과지 요약 ── */
+.phone-row{margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
+.phone-row .quick-info strong::before{content:'📱 ';font-size:12px}
+.sensor-item.sensor-wide{grid-column:1 / -1;flex-direction:row;align-items:center;justify-content:space-between}
+.sensor-item.sensor-wide b{font-size:12px}
+.cam-phone-warn{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:999px;background:rgba(239,68,68,.28);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(239,68,68,.7);font-size:10.5px;font-weight:800;color:#FECACA;white-space:nowrap}
+.phone-summary-line{margin:10px 0 0;font-size:13.5px;font-weight:800;color:#FECACA;letter-spacing:-.01em}
+.phone-card.is-quiet .phone-summary-line{color:var(--text-muted);font-weight:700}
+.phone-card .hint-text{margin-top:6px}
+/* v2.4 확인 카드(스마트폰 감지) 변형 — 기존 1탭 확인 카드에 버튼 2개(공부용이에요 / 잠시 쉬기) */
+.soft-actions{display:flex;gap:8px;flex:none}
+.soft-btn-alt{min-height:44px;padding:0 14px;font-size:13px;border-radius:12px;flex:none}
+.soft-check[data-kind="phone"]{flex-wrap:wrap;border-color:rgba(239,68,68,.6);background:linear-gradient(180deg,#2E1B1B,#191A20);box-shadow:0 16px 40px rgba(0,0,0,.55),0 0 0 4px rgba(239,68,68,.08)}
+.soft-check[data-kind="phone"] .soft-ico{background:rgba(239,68,68,.18)}
+.soft-check[data-kind="phone"] .soft-body strong{color:#FECACA}
+.soft-check[data-kind="phone"] .soft-body span{color:#E9CDCD}
+.soft-check[data-kind="phone"] .soft-body b{color:#FCA5A5}
+.soft-check[data-kind="phone"] .soft-actions{flex-basis:100%;display:flex;gap:8px}
+.soft-check[data-kind="phone"] .soft-actions .btn{flex:1;min-width:0;min-height:44px;padding:0 10px;font-size:13px;border-radius:12px}
+.soft-check[data-kind="phone"] .soft-progress i{background:var(--phone)}
+
 /* ── v2.3 가로모드 2단 레이아웃 (모바일·태블릿 가로: 왼쪽 타이머·버튼 / 오른쪽 카메라) ── */
 @media (orientation: landscape) and (max-height: 640px){
   :root{ --tabbar-h:46px; }
@@ -480,6 +502,10 @@ img{max-width:100%}
   .vibe-btn{min-height:32px;font-size:11px;border-radius:8px}
   .vibe-tip{flex-basis:100%;margin:0;font-size:9.5px;line-height:1.3}
   .vibe-note{flex-basis:100%;margin:0;font-size:9.5px;line-height:1.3}
+  .phone-row{margin-top:3px;padding-top:3px}
+  .phone-row .quick-info strong::before{font-size:10.5px}
+  .phone-row .quick-info span{display:none}
+  .phone-row .switch{height:34px}
 
   /* 오른쪽 컬럼: 카메라 프리뷰가 가용 세로 높이를 꽉 채우고 스크롤해도 고정 */
   .cam-card{
@@ -607,6 +633,14 @@ img{max-width:100%}
           <p class="vibe-tip">조용한 매장에서는 '약' 또는 '끔'을 추천해요.</p>
           <p class="vibe-note" id="vibeNote" hidden>이 기기·브라우저는 진동을 지원하지 않아 화면 알림으로 대신 알려드려요.</p>
         </div>
+        <!-- v2.4 다른 폰 감지 토글 (기본 ON) -->
+        <div class="quick-row phone-row">
+          <div class="quick-info">
+            <strong>다른 폰 감지</strong>
+            <span id="phoneDetectHint">손에 든 다른 스마트폰을 기기 안에서 감지해요 (공부용이면 5분 유예)</span>
+          </div>
+          <button class="switch" id="phoneDetectToggle" role="switch" aria-checked="true" aria-label="다른 폰 감지" type="button"><span></span></button>
+        </div>
       </section>
 
       <section class="card cam-card" aria-label="라이브 카메라 온디바이스 AI">
@@ -632,7 +666,7 @@ img{max-width:100%}
           <div class="cam-diag" id="camDiagPill" data-tone="off" role="status" aria-live="polite" hidden><i></i><span id="camDiagText">—</span></div>
           <div class="cam-bottom">
             <span class="cam-now" id="camNowPill" hidden><i></i><span id="camNowText">공부 중</span></span>
-            <span></span>
+            <span class="cam-phone-warn" id="camPhoneWarn" hidden>📱 다른 폰 감지</span>
           </div>
           <div class="cam-loading" id="camLoading" hidden>
             <div class="spinner" aria-hidden="true"></div>
@@ -653,7 +687,7 @@ img{max-width:100%}
           </div>
           <p class="cam-mode-hint" id="camModeHint">얼굴·손·움직임을 함께 봐요. 고개 숙여 필기해도 졸음으로 오해하지 않아요.</p>
         </div>
-        <p class="cam-note">처음 한 번만 AI 모델(얼굴 약 3.7MB · 손 약 7.8MB)을 내려받고, 이후 판정은 전부 폰 안에서 실행돼요. 평소엔 초당 2~3회만 가볍게 분석하고, 확인이 필요할 때만 잠깐 더 자주 살펴봐요.</p>
+        <p class="cam-note">처음 한 번만 AI 모델(얼굴 약 3.7MB · 손 약 7.8MB · 다른 폰 약 7.3MB)을 내려받고, 이후 판정은 전부 폰 안에서 실행돼요. 평소엔 초당 2~3회만 가볍게 분석하고, 다른 폰 감지는 1초에 한 번만 살펴봐요.</p>
       </section>
 
       <section class="card settings-card" aria-label="집중 잠금 및 AI 설정">
@@ -686,6 +720,7 @@ img{max-width:100%}
             <div class="sensor-item"><span>구도 (정면/측면)</span><b id="sPose">—</b></div>
             <div class="sensor-item"><span>밝기 (평균/얼굴)</span><b id="sLight">—</b></div>
             <div class="sensor-item"><span>추론 속도 (FPS)</span><b id="sFps">—</b></div>
+            <div class="sensor-item sensor-wide"><span>다른 폰 감지</span><b id="sPhone">—</b></div>
           </div>
           <div class="sensor-reason"><span>현재 판정 이유</span><b id="sReason">카메라 꺼짐</b></div>
           <div class="sensor-bar-row"><span>눈 감김</span><div class="meter"><i id="mBlink"></i></div><em id="mBlinkTxt">0%</em></div>
@@ -756,6 +791,13 @@ img{max-width:100%}
         </div>
       </section>
 
+      <!-- v2.4 다른 폰 감지 확인 요약 -->
+      <section class="card phone-card is-quiet" id="phoneCard" aria-label="다른 폰 감지 확인">
+        <div class="card-title">다른 폰 감지 확인 <span class="tag-muted" id="phoneCardTag">0회</span></div>
+        <p class="phone-summary-line" id="phoneSummary">폰 감지 확인 0회 (공부용 0 / 미응답 0)</p>
+        <p class="hint-text">손에 든 다른 스마트폰이 잡히면 바로 기록하지 않고 1탭으로 먼저 물어봐요. <strong>공부용이에요</strong>를 누르면 유예(체험 30초 · 실전 5분) 동안 다시 묻지 않아요.</p>
+      </section>
+
       <section class="card">
         <div class="card-title">이탈·방해 내역 <span class="tag-muted" id="eventCount">0건</span></div>
         <div class="breakdown" id="breakdown"></div>
@@ -810,7 +852,7 @@ img{max-width:100%}
         <div class="card-title">🔒 개인정보 원칙</div>
         <ul class="guide-list">
           <li><strong>영상 전송 0건</strong>카메라 영상은 기기 밖으로 나가지 않고, 서버에도 저장되지 않아요.</li>
-          <li><strong>온디바이스 AI</strong>MediaPipe Face·Hand Landmarker와 움직임 비교가 폰 안에서만 얼굴 · 손 · 움직임을 판정해요. 화면 픽셀도 저장하지 않아요.</li>
+          <li><strong>온디바이스 AI</strong>MediaPipe Face·Hand Landmarker, ObjectDetector(다른 폰 감지)와 움직임 비교가 폰 안에서만 얼굴 · 손 · 다른 스마트폰 · 움직임을 판정해요. 화면 픽셀도 저장하지 않아요.</li>
           <li><strong>기록도 이 기기에만</strong>학습 기록은 이 브라우저(localStorage)에만 남아요. 로그인도, 계정도 없어요.</li>
           <li><strong>무인 운영</strong>앱 안 관리자 채팅은 없어요. 매장 문의는 내 지점을 고르면 그 지점의 카카오톡 비즈채널 채팅방으로 바로 연결돼요.</li>
         </ul>
@@ -823,6 +865,7 @@ img{max-width:100%}
           <li><b>공부 스타일 · 거치</b>책상 필기 위주면 <b>자동 (45° 추천)</b>, 얼굴을 자주 가리면 <b>책상·손 전용</b>, 인강이면 <b>인강 모드</b>를 골라요. 폰은 책상 좌·우 모서리에 비스듬히 두면 옆각 구도도 <b>가까운 눈 기준</b>으로 자동 전환돼요.</li>
           <li><b>카메라 켜기</b>브라우저가 카메라 권한을 묻으면 <b>허용</b>을 눌러요. (HTTPS 주소에서만 열려요) 가로로 눕히면 왼쪽은 타이머·버튼, 오른쪽은 카메라가 화면을 꽉 채우는 2단으로 바뀌어요.</li>
           <li><b>진동 알림</b>눈 감김·졸음·자리 비움 알림은 진동 세기를 <b>끔·약·보통·강</b>에서 고를 수 있어요(기본 약 · 짧게 1회). 조용한 매장에서는 <b>약</b> 또는 <b>끔</b>을 추천해요.</li>
+          <li><b>다른 폰 감지</b>손에 든 다른 스마트폰이 <b>5초</b>(실전 20초) 이상 잡히면 바로 기록하지 않고 <b>"스마트폰이 감지됐어요"</b> 카드로 먼저 물어봐요. <b>공부용이에요</b>를 누르면 유예(체험 30초 · 실전 5분) 동안 다시 묻지 않고, 응답이 없으면 <b>폰 사용</b>으로 기록돼요. 폰을 내려놓으면 후보·유예가 초기화돼요.</li>
           <li><b>집중</b>다른 앱으로 넘어가면 자동으로 '폰 사용 / 앱 이탈'로 기록되고, 돌아오면 복귀 배너가 떠요.</li>
           <li><b>확인 알림</b>가만히 있거나 졸음 같은 자세가 이어지면 바로 기록하지 않고 <b>"집중 중이신가요?"</b> 카드를 먼저 띄워요. <b>공부 중이에요</b>를 누르면 기록 없이 그대로 이어가요.</li>
           <li><b>결과 확인</b>'오늘 결과지'에서 오탐 보정 · 문구 복사 · PNG 저장까지 할 수 있어요.</li>
@@ -860,7 +903,7 @@ img{max-width:100%}
         <a class="btn btn-soft btn-sm btn-block" href="pickle://mini-app?id=865bd84f-7fd7-4f95-898f-3ec8eff00ace" style="margin-top:10px">앱에서 1단계 미니앱 열기</a>
       </section>
 
-      <p class="guide-foot">이루밍스터디카페 · 이루밍 순공 캠 LIVE v2.3 (자동 카메라 · 가로모드 2단 · 진동 세기)<br>GitHub Pages HTTPS · 영상 전송 0건 · 인생은 속도보다 방향</p>
+      <p class="guide-foot">이루밍스터디카페 · 이루밍 순공 캠 LIVE v2.4 (다른 폰 감지 · 1탭 확인 · 5분 유예)<br>GitHub Pages HTTPS · 영상 전송 0건 · 인생은 속도보다 방향</p>
     </section>
   </main>
 
@@ -874,14 +917,17 @@ img{max-width:100%}
     <button class="btn btn-primary" id="btnBannerAction" type="button">공부 복귀</button>
   </div>
 
-  <!-- Soft check : gentle amber 1-tap confirmation before any penalty -->
-  <div class="soft-check" id="softCheck" role="alertdialog" aria-modal="false" aria-labelledby="softTitle" aria-describedby="softSub" hidden>
-    <div class="soft-ico" aria-hidden="true">✋</div>
+  <!-- Soft check : gentle amber 1-tap confirmation before any penalty (v2.4: 다른 폰 감지 카드는 버튼 2개) -->
+  <div class="soft-check" id="softCheck" data-kind="focus" role="alertdialog" aria-modal="false" aria-labelledby="softTitle" aria-describedby="softSub" hidden>
+    <div class="soft-ico" id="softIco" aria-hidden="true">✋</div>
     <div class="soft-body">
       <strong id="softTitle">집중 중이신가요?</strong>
       <span id="softSub"><span id="softSubLead">가볍게 탭해 주세요 · </span><b id="softCount">8</b>초 뒤 <span id="softSubKind">졸음</span>으로 기록돼요</span>
     </div>
-    <button class="btn btn-primary soft-btn" id="btnSoftConfirm" type="button">공부 중이에요</button>
+    <div class="soft-actions">
+      <button class="btn btn-primary soft-btn" id="btnSoftConfirm" type="button">공부 중이에요</button>
+      <button class="btn btn-soft soft-btn-alt" id="btnSoftBreak" type="button" hidden>잠시 쉬기</button>
+    </div>
     <div class="soft-progress" aria-hidden="true"><i id="softBar"></i></div>
   </div>
 
@@ -981,6 +1027,24 @@ img{max-width:100%}
   var VIBE_PATTERNS = { off: [], weak: [150], normal: [200, 100, 200], strong: [320, 120, 320] };
   var VIBE_LABELS = { off: '끔', weak: '약', normal: '보통', strong: '강' };
   var VIBE_TIP = "조용한 매장에서는 '약' 또는 '끔'을 추천해요.";
+
+  /* v2.4 · 다른 폰 감지(MediaPipe ObjectDetector · efficientdet_lite0) + 1탭 확인·쿨다운 유예
+     - 모든 추론은 브라우저(기기) 안에서만 실행 — 영상 전송 0건
+     - 약 1초(1Hz) 주기로만 추론해 발열·배터리를 아낸다
+     - 체험: 5초 유지 시 확인 카드 · 8초 카운트다운 · '공부용이에요' 1탭 시 30초 유예
+     - 실전: 20초 유지 시 확인 카드 · 30초 카운트다운 · '공부용이에요' 1탭 시 5분(300초) 유예
+     - 2.5초 이상 미감지 = 폰을 내려놓음 → 후보·유예 초기화 */
+  var PHONE = {
+    model: 'https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/float16/1/efficientdet_lite0.tflite',
+    label: 'cell phone',
+    scoreThreshold: 0.45,
+    inferMs: 1000,
+    testHoldMs: 5000,
+    realHoldMs: 20000,
+    testCooldownMs: 30000,
+    realCooldownMs: 300000,
+    missResetMs: 2500
+  };
 
   var WEEK_DEMO = [
     { d: '월', '국어': 38, '영어': 32, '수학': 55, '탐구': 20, '기타': 8 },
@@ -1099,7 +1163,7 @@ img{max-width:100%}
      STATE
      ══════════════════════════════════════════════════════════════ */
   function defaultSettings() {
-    return { mode: 'test', camMode: 'auto', focusLock: true, wakeLock: true, showSensor: true, preview: 'show', store: '', autoCam: true, vibeLevel: 'weak' };
+    return { mode: 'test', camMode: 'auto', focusLock: true, wakeLock: true, showSensor: true, preview: 'show', store: '', autoCam: true, vibeLevel: 'weak', phoneDetect: true };
   }
   function defaultState(day) {
     return {
@@ -1114,6 +1178,7 @@ img{max-width:100%}
       subject: '수학',
       segments: [],
       events: [],
+      phoneStats: { checks: 0, studyConfirmed: 0, unanswered: 0 },
       overrides: {},
       awayStart: null,
       lastReturnAwayMs: 0,
@@ -1134,6 +1199,7 @@ img{max-width:100%}
       var mergedSettings = Object.assign(defaultSettings(), p.settings || {});
       mergedSettings.store = normalizeStoreKey(mergedSettings.store);
       mergedSettings.autoCam = mergedSettings.autoCam !== false;
+      mergedSettings.phoneDetect = mergedSettings.phoneDetect !== false;
       if (!VIBE_PATTERNS.hasOwnProperty(mergedSettings.vibeLevel)) mergedSettings.vibeLevel = 'weak';
       if (p.day !== today) {
         var fresh = defaultState(today);
@@ -1144,6 +1210,10 @@ img{max-width:100%}
       var s = Object.assign(def, p, { settings: mergedSettings });
       if (!Array.isArray(s.segments)) s.segments = [];
       if (!Array.isArray(s.events)) s.events = [];
+      if (!s.phoneStats || typeof s.phoneStats !== 'object') s.phoneStats = { checks: 0, studyConfirmed: 0, unanswered: 0 };
+      s.phoneStats.checks = Number(s.phoneStats.checks) || 0;
+      s.phoneStats.studyConfirmed = Number(s.phoneStats.studyConfirmed) || 0;
+      s.phoneStats.unanswered = Number(s.phoneStats.unanswered) || 0;
       if (SUBJECTS.indexOf(s.subject) < 0) s.subject = '수학';
       if (PREVIEW_CYCLE.indexOf(s.settings.preview) < 0) s.settings.preview = 'show';
       if (!MODES[s.settings.mode]) s.settings.mode = 'test';
@@ -1261,6 +1331,9 @@ img{max-width:100%}
     if (key === 'study') {
       ai.drowsySince = null; ai.awaySince = null; ai.stillSince = null; ai.drowsyRecoverAt = 0; ai.faceReturnAt = 0;
     }
+    /* v2.4 상태가 바뀌면 다른 폰 감지 후보를 초기화하고, 공부 중이 아니면 확인 카드를 내린다 */
+    phone.candMs = 0; phone.missMs = 0;
+    if (key !== 'study') phone.alert = null;
     ai.soft = null; ai.fast = false; renderSoftCheck();
     if (!opts.silent) {
       if (key === 'study') toast(opts.first ? '순공 시작 · 오늘의 집중을 기록할게요' : '공부 복귀 · 순공 다시 시작');
@@ -1295,6 +1368,8 @@ img{max-width:100%}
     S.sessionEnd = now;
     S.awayStart = null;
     S.reloadedReturn = false;
+    /* v2.4 세션 종료 시 다른 폰 감지 확인 카드 정리 (미응답으로 세지 않음) */
+    phone.alert = null; phone.candMs = 0; phone.missMs = 0;
     releaseWakeLock();
     toast('오늘 측정을 마쳤어요 · 결과지에서 확인해 보세요');
     save();
@@ -1330,6 +1405,7 @@ img{max-width:100%}
   }
 
   function simulate(key) {
+    phone.alert = null; phone.candMs = 0;
     if (!S.running) {
       var now = Date.now();
       S.running = true;
@@ -1468,6 +1544,8 @@ img{max-width:100%}
     mod: null, fileset: null,
     faceLm: null, faceBuffer: null, faceLoading: false, faceError: null, facePromise: null,
     handLm: null, handBuffer: null, handLoading: false, handError: null, handPromise: null,
+    /* v2.4 다른 폰 감지(ObjectDetector · efficientdet_lite0) — 얼굴·손 모델과 별개로 백그라운드 로딩 */
+    phoneLm: null, phoneBuffer: null, phoneLoading: false, phoneError: null, phonePromise: null, phoneTs: 0,
     stream: null, loopTimer: null, loopGen: 0,
     face: false, blink: 0, blinkL: 0, blinkR: 0, blinkMax: 0,
     earL: null, earR: null, earAvg: null, blinkReason: '',
@@ -1491,6 +1569,286 @@ img{max-width:100%}
   var aiDriving = false;
   var manualOverride = false;
   var lastDiag = { text: '', tone: '', at: 0 };
+
+  /* ══════════════════════════════════════════════════════════════
+     v2.4 · 다른 폰 감지 — ObjectDetector(efficientdet_lite0 · cell phone)
+     후보 타이머 · 확인 카드 · 쿨다운 유예는 전용 시계 phoneNow()로 관리한다.
+     (injectPhoneSample(dt)로 가상 시간을 빠르게 넘겨 검증할 수 있음)
+     ══════════════════════════════════════════════════════════════ */
+  var phone = {
+    offset: 0, hasSample: false, detected: false, score: 0,
+    candMs: 0, missMs: 0, cooldownUntil: 0, alert: null,
+    lastSampleAt: 0, lastInferAt: 0
+  };
+  function phoneNow() { return Date.now() + phone.offset; }
+  function phoneThresholds() {
+    var m = S.settings.mode === 'real' ? 'real' : 'test';
+    return m === 'real'
+      ? { mode: 'real', label: MODES.real.label, holdMs: PHONE.realHoldMs, cooldownMs: PHONE.realCooldownMs, softMs: MODES.real.softMs }
+      : { mode: 'test', label: MODES.test.label, holdMs: PHONE.testHoldMs, cooldownMs: PHONE.testCooldownMs, softMs: MODES.test.softMs };
+  }
+  function phoneMode() {
+    if (!S.settings.phoneDetect) return 'off';
+    if (phone.alert) return 'alert';
+    if (phone.cooldownUntil > phoneNow()) return 'cooldown';
+    if (phone.detected) return 'detected';
+    return 'none';
+  }
+  function phoneResetAll(hard) {
+    phone.candMs = 0; phone.missMs = 0; phone.alert = null;
+    if (hard) { phone.cooldownUntil = 0; phone.detected = false; phone.score = 0; phone.hasSample = false; phone.lastInferAt = 0; }
+  }
+  function phoneSensorMeta() {
+    if (!S.settings.phoneDetect) return { text: 'OFF', cls: '' };
+    var now = phoneNow();
+    var th = phoneThresholds();
+    var pct = Math.round(clamp(phone.score || 0, 0, 1) * 100);
+    var detTxt = '감지됨 ' + pct + '% · ' + (Math.min(phone.candMs, th.holdMs) / 1000).toFixed(1) + '/' + (th.holdMs / 1000).toFixed(1) + '초';
+    if (phone.alert) return { text: detTxt, cls: 'warn' };
+    if (phone.cooldownUntil > now) return { text: '유예 중 ' + Math.ceil((phone.cooldownUntil - now) / 1000) + '초', cls: '' };
+    if (phone.detected) return { text: detTxt, cls: 'warn' };
+    if (ai.phoneError) return { text: '모델 오류 · 기존 감지로 진행', cls: 'warn' };
+    if (!ai.active && !phone.hasSample) return { text: '카메라 꺼짐', cls: '' };
+    if (ai.active && !ai.phoneLm) return { text: '모델 불러오는 중…', cls: '' };
+    return { text: '감지 없음', cls: '' };
+  }
+  function updatePhoneRow() {
+    var el = $('#sPhone');
+    if (!el) return;
+    var m = phoneSensorMeta();
+    el.textContent = m.text;
+    el.className = m.cls;
+  }
+  function phoneDiagSuffix() {
+    if (!S.settings.phoneDetect) return '';
+    var now = phoneNow();
+    if (phone.alert) return '폰 감지';
+    if (phone.cooldownUntil > now) return '폰 유예';
+    if (phone.detected) return '폰 감지';
+    return '';
+  }
+  function phoneSummaryText() {
+    var ps = S.phoneStats || {};
+    return '폰 감지 확인 ' + (ps.checks || 0) + '회 (공부용 ' + (ps.studyConfirmed || 0) + ' / 미응답 ' + (ps.unanswered || 0) + ')';
+  }
+  function renderPhoneSummary() {
+    var el = $('#phoneSummary');
+    if (!el) return;
+    var c = (S.phoneStats && S.phoneStats.checks) || 0;
+    el.textContent = phoneSummaryText();
+    var tag = $('#phoneCardTag'); if (tag) tag.textContent = c + '회';
+    var card = $('#phoneCard'); if (card) card.classList.toggle('is-quiet', c === 0);
+  }
+  function renderPhoneState() {
+    renderSoftCheck();
+    renderSensor();
+    if (activeTab === 'report') renderPhoneSummary();
+  }
+  function showPhoneAlert(now, th) {
+    phone.alert = { t0: now, deadline: now + th.softMs };
+    S.phoneStats.checks = (S.phoneStats.checks || 0) + 1;
+    triggerVibration();
+    save();
+    renderSoftCheck();
+    if (activeTab === 'report') renderPhoneSummary();
+  }
+  function expirePhoneAlert() {
+    if (!phone.alert) return;
+    phone.alert = null;
+    phone.candMs = 0;
+    S.phoneStats.unanswered = (S.phoneStats.unanswered || 0) + 1;
+    save();
+    renderSoftCheck();
+    if (activeTab === 'report') renderPhoneSummary();
+    if (S.running) setStatus('phone', { byAI: true });
+    toast('응답이 없어 폰 사용으로 기록했어요');
+  }
+  function confirmPhoneStudy() {
+    if (!phone.alert) return false;
+    var now = phoneNow();
+    var th = phoneThresholds();
+    phone.alert = null;
+    phone.candMs = 0;
+    phone.cooldownUntil = now + th.cooldownMs;   /* 유예(쿨다운)만 부여 — 기록·벌점 없음 */
+    S.phoneStats.studyConfirmed = (S.phoneStats.studyConfirmed || 0) + 1;
+    triggerVibration();
+    save();
+    renderSoftCheck();
+    renderSensor();
+    if (activeTab === 'report') renderPhoneSummary();
+    toast('공부용으로 확인 · ' + fmtDur(th.cooldownMs) + ' 동안 다시 묻지 않아요');
+    return true;
+  }
+  function phoneTakeBreak() {
+    if (!phone.alert) return false;
+    phone.alert = null;
+    phone.candMs = 0;
+    phone.cooldownUntil = 0;
+    save();
+    renderSoftCheck();
+    renderSensor();
+    if (S.running) goBreak();
+    return true;
+  }
+  /* 샘플 반영: detected 여부 · score · 이번 간격(stepMs) */
+  function phoneApplySample(detected, score, stepMs) {
+    var step = Math.max(0, Number(stepMs) || 0);
+    var now = phoneNow();
+    phone.hasSample = true;
+    phone.lastSampleAt = now;
+    phone.detected = !!detected;
+    phone.score = detected ? clamp(Number(score) || 0, 0, 1) : 0;
+
+    if (!S.settings.phoneDetect) { phone.candMs = 0; phone.missMs = 0; phone.alert = null; phone.detected = false; phone.score = 0; renderPhoneState(); return phoneState(); }
+
+    if (phone.detected) {
+      phone.missMs = 0;
+    } else {
+      phone.missMs += step;
+      if (phone.missMs >= PHONE.missResetMs) {
+        /* 2.5초 이상 미감지 = 폰을 내려놓음 → 후보·유예 모두 초기화(다시 들면 처음부터) */
+        phone.candMs = 0;
+        phone.cooldownUntil = 0;
+        phone.alert = null;
+        phone.missMs = 0;
+      }
+    }
+    phoneEvaluate(step);
+    renderPhoneState();
+    return phoneState();
+  }
+  function phoneEvaluate(stepMs) {
+    if (!S.settings.phoneDetect) return;
+    var now = phoneNow();
+    var canAlert = S.running && S.status === 'study' && !manualOverride;
+    if (!canAlert) {
+      if (phone.alert) phone.alert = null;
+      phone.candMs = 0;
+      return;
+    }
+    /* 확인 카드 표시 중: 응답 없이 카운트다운이 끝나면 '폰 사용'으로 기록 */
+    if (phone.alert) {
+      if (now >= phone.alert.deadline) expirePhoneAlert();
+      return;
+    }
+    var th = phoneThresholds();
+    if (phone.detected) phone.candMs = Math.min(phone.candMs + Math.max(0, Number(stepMs) || 0), th.holdMs);
+    if (phone.detected && phone.candMs >= th.holdMs && now >= phone.cooldownUntil) showPhoneAlert(now, th);
+  }
+  /* 검증용: 폰 감지 샘플을 직접 주입(가상 시간 dt초를 즉시 진행) */
+  function injectPhoneSample(detected, score, dt) {
+    var sec = (dt == null ? 1 : Number(dt));
+    if (!isFinite(sec) || sec < 0) sec = 0;
+    var stepMs = sec * 1000;
+    phone.offset += stepMs;
+    return phoneApplySample(!!detected, score == null ? (detected ? 0.82 : 0) : Number(score), stepMs);
+  }
+  function phoneState() {
+    var now = phoneNow();
+    var th = phoneThresholds();
+    var ps = S.phoneStats || { checks: 0, studyConfirmed: 0, unanswered: 0 };
+    var cd = phone.cooldownUntil > now ? Math.ceil((phone.cooldownUntil - now) / 1000) : 0;
+    return {
+      enabled: !!S.settings.phoneDetect,
+      mode: phoneMode(),
+      detected: !!phone.detected,
+      hasSample: !!phone.hasSample,
+      score: phone.score,
+      candMs: Math.round(phone.candMs),
+      holdMs: th.holdMs,
+      softMs: th.softMs,
+      cooldownMs: cd,
+      cooldownWindowMs: th.cooldownMs,
+      cooldownUntil: phone.cooldownUntil || 0,
+      alert: phone.alert ? { t0: phone.alert.t0, deadline: phone.alert.deadline, remainMs: Math.max(0, Math.ceil(phone.alert.deadline - now)), softMs: th.softMs } : null,
+      stats: { checks: ps.checks || 0, studyConfirmed: ps.studyConfirmed || 0, unanswered: ps.unanswered || 0 },
+      model: { ready: !!ai.phoneLm, loading: !!ai.phoneLoading, error: ai.phoneError ? (ai.phoneError.message || 'error') : null, label: PHONE.label, threshold: PHONE.scoreThreshold, url: PHONE.model },
+      sensorText: phoneSensorMeta().text,
+      diagSuffix: phoneDiagSuffix(),
+      active: !!(S.running && S.status === 'study')
+    };
+  }
+  function setPhoneDetect(on, notify) {
+    S.settings.phoneDetect = !!on;
+    save();
+    setSwitch($('#phoneDetectToggle'), S.settings.phoneDetect);
+    if (!S.settings.phoneDetect) {
+      /* OFF: 추론 중지 + 진행 중이던 후보 카운터·확인 카드 정리 */
+      phoneResetAll(true);
+    } else if (ai.active) {
+      ensurePhoneModel();
+    }
+    renderSoftCheck();
+    renderSensor();
+    if (notify) toast(S.settings.phoneDetect ? '다른 폰 감지를 켰어요 · 공부용이면 유예해 드려요' : '다른 폰 감지를 껐어요 · 다른 폰은 감지하지 않아요');
+    return S.settings.phoneDetect;
+  }
+
+  /* ── v2.4 ObjectDetector 로딩 — 실패해도 얼굴·손·움직임 판정은 그대로 ── */
+  function createPhoneDetector() {
+    if (ai.phoneLm) return Promise.resolve(ai.phoneLm);
+    if (!ai.phonePromise) {
+      ai.phoneLoading = true; ai.phoneError = null;
+      ai.phonePromise = ensureMod().then(function () {
+        if (ai.phoneBuffer) return;
+        return fetchModelBuffer(PHONE.model).then(function (buf) { ai.phoneBuffer = buf; });
+      }).then(function () {
+        var opts = {
+          baseOptions: { modelAssetBuffer: ai.phoneBuffer, delegate: 'GPU' },
+          runningMode: 'VIDEO',
+          categoryAllowlist: [PHONE.label],
+          scoreThreshold: PHONE.scoreThreshold,
+          maxResults: 3
+        };
+        return ai.mod.ObjectDetector.createFromOptions(ai.fileset, opts).catch(function () {
+          opts.baseOptions.delegate = 'CPU';
+          return ai.mod.ObjectDetector.createFromOptions(ai.fileset, opts);
+        });
+      }).then(function (od) {
+        ai.phoneLm = od; ai.phoneLoading = false; ai.phoneError = null;
+        renderSensor();
+        return od;
+      }).catch(function (err) {
+        ai.phoneLoading = false; ai.phoneError = err || new Error('object model failed'); ai.phonePromise = null;
+        throw ai.phoneError;
+      });
+    }
+    return ai.phonePromise;
+  }
+  function ensurePhoneModel() {
+    if (!S.settings.phoneDetect) return;
+    if (ai.phoneLm || ai.phoneLoading || ai.phoneError || ai.phonePromise) return;
+    if (!ai.active || !ai.mod) return;
+    createPhoneDetector().catch(function () {
+      renderSensor();
+      setTimeout(function () { toast('다른 폰 감지 모델을 불러오지 못해 기존 감지 모드로 진행해요'); }, 300);
+    });
+  }
+  /* 추론 루프(inferTick)에서 약 1초(1Hz)마다 호출 — ObjectDetector는 VIDEO 모드 */
+  function phoneDetectTick(v) {
+    if (!S.settings.phoneDetect) return;
+    if (!ai.phoneLm) { ensurePhoneModel(); return; }
+    var now = phoneNow();
+    if (phone.lastInferAt && now - phone.lastInferAt < PHONE.inferMs) return;
+    var step = phone.lastInferAt ? clamp(now - phone.lastInferAt, 0, 2500) : 0;
+    phone.lastInferAt = now;
+    var detected = false, score = 0;
+    try {
+      ai.phoneTs = Math.max((ai.phoneTs || 0) + 1, Math.round(performance.now()));
+      var res = ai.phoneLm.detectForVideo(v, ai.phoneTs);
+      var dets = (res && res.detections) || [];
+      for (var i = 0; i < dets.length; i++) {
+        var cats = (dets[i] && dets[i].categories) || [];
+        for (var j = 0; j < cats.length; j++) {
+          var c = cats[j];
+          if (!c) continue;
+          var nm = String(c.categoryName || c.displayName || '').toLowerCase();
+          if (nm === PHONE.label && Number(c.score) > score) { score = Number(c.score); detected = true; }
+        }
+      }
+    } catch (e) { detected = false; score = 0; }
+    phoneApplySample(detected, score, step);
+  }
 
   function resetPoseLight() {
     ai.side = false; ai.pose = null; ai.yawRatio = null; ai.yawRaw = null; ai.eyeAsym = null; ai.eyeSpanRatio = null;
@@ -1752,6 +2110,9 @@ img{max-width:100%}
     ai.fps = 0; ai.frameCount = 0; ai.fpsWinStart = 0; ai.lastVideoTime = -1; ai.stall = 0;
     ai.reason = '판정 준비 중…';
     resetPoseLight();
+    /* v2.4 다른 폰 감지 모델은 백그라운드로 준비 — 실패해도 기존 판정 계속 */
+    ai.phoneError = null; ai.phoneLoading = false; ai.phoneTs = 0;
+    phoneResetAll(true);
     aiDriving = true;
     manualOverride = false;
     startInferenceLoop();
@@ -1759,6 +2120,7 @@ img{max-width:100%}
     renderSensor();
     renderManualPill();
     renderSoftCheck();
+    ensurePhoneModel();
     save();
     toast('온디바이스 AI 판정을 시작했어요');
   }
@@ -1780,6 +2142,7 @@ img{max-width:100%}
     ai.soft = null; ai.fast = false; ai.confirmGraceUntil = 0;
     ai.reason = ai.error ? '카메라 오류' : '카메라 꺼짐';
     resetPoseLight();
+    phoneResetAll(true);
     aiDriving = false;
     manualOverride = false;
     renderCamState();
@@ -1858,6 +2221,7 @@ img{max-width:100%}
     } else { ai.handCount = 0; ai.handPresent = false; }
 
     evaluateAI(t);
+    phoneDetectTick(v);   /* v2.4 다른 폰 감지 — 약 1Hz로만 추론 */
     renderSensor();
   }
 
@@ -2084,12 +2448,17 @@ img{max-width:100%}
     if (!ai.active) return { text: '', tone: 'off' };
     var cm = camModeDef();
     var lightWarn = !!(ai.light && ai.light !== 'ok');
-    if (!cm.face) return { text: '책상·손 전용 모드' + (lightWarn ? ' · ' + ai.lightLabel : ''), tone: lightWarn ? 'warn' : 'off' };
-    if (!ai.face) return { text: '얼굴 미감지' + (lightWarn ? ' · ' + ai.lightLabel : ''), tone: 'warn' };
-    var text = ai.side ? '측면 모드(가까운 눈)' : '정면 OK';
-    var tone = ai.side ? 'side' : 'ok';
-    if (lightWarn) { text += ' · ' + ai.lightLabel; tone = 'warn'; }
-    return { text: text, tone: tone };
+    var d;
+    if (!cm.face) d = { text: '책상·손 전용 모드' + (lightWarn ? ' · ' + ai.lightLabel : ''), tone: lightWarn ? 'warn' : 'off' };
+    else if (!ai.face) d = { text: '얼굴 미감지' + (lightWarn ? ' · ' + ai.lightLabel : ''), tone: 'warn' };
+    else {
+      d = { text: ai.side ? '측면 모드(가까운 눈)' : '정면 OK', tone: ai.side ? 'side' : 'ok' };
+      if (lightWarn) { d.text += ' · ' + ai.lightLabel; d.tone = 'warn'; }
+    }
+    /* v2.4 다른 폰 감지 중/유예 중이면 1초 진단 배지에 간결하게 반영 (예: 정면 OK · 폰 감지) */
+    var ps = phoneDiagSuffix();
+    if (ps) { d.text += ' · ' + ps; if (d.tone === 'ok' || d.tone === 'side') d.tone = 'warn'; }
+    return d;
   }
   function renderDiagBadge() {
     var el = $('#camDiagPill');
@@ -2282,6 +2651,28 @@ img{max-width:100%}
   function renderSoftCheck() {
     var el = $('#softCheck');
     if (!el) return;
+
+    /* v2.4 다른 폰 감지 확인 카드 — 기존 1탭 확인 카드 패턴 재사용, 버튼 2개(공부용이에요 / 잠시 쉬기) */
+    var pAlert = phone.alert;
+    if (pAlert && S.settings.phoneDetect && !manualOverride && S.running && S.status === 'study') {
+      var thP = phoneThresholds();
+      if (softShownKey !== 'phone') {
+        softShownKey = 'phone';
+        el.setAttribute('data-kind', 'phone');
+        $('#softIco').textContent = '📱';
+        $('#softTitle').textContent = '스마트폰이 감지됐어요';
+        $('#softSubLead').textContent = '공부용(사전·인강)이면 탭해 주세요 · ';
+        $('#softSubKind').textContent = '폰 사용';
+        $('#btnSoftConfirm').textContent = '공부용이에요';
+        $('#btnSoftBreak').hidden = false;
+      }
+      var remainP = Math.max(0, pAlert.deadline - phoneNow());
+      $('#softCount').textContent = Math.ceil(remainP / 1000);
+      $('#softBar').style.width = clamp(remainP / Math.max(1, thP.softMs) * 100, 0, 100).toFixed(1) + '%';
+      el.hidden = false;
+      return;
+    }
+
     var s = ai.soft;
     if (!s || manualOverride || !S.running || S.status !== 'study' || !aiDriving) {
       if (!el.hidden) el.hidden = true;
@@ -2293,6 +2684,11 @@ img{max-width:100%}
     var key = s.kind + ':' + s.target + (s.kind === 'drowsy' ? ':' + (eyeLead ? 'eye' : 'head') : '');
     if (softShownKey !== key) {
       softShownKey = key;
+      el.setAttribute('data-kind', 'focus');
+      $('#softIco').textContent = '✋';
+      $('#softTitle').textContent = '집중 중이신가요?';
+      $('#btnSoftConfirm').textContent = '공부 중이에요';
+      $('#btnSoftBreak').hidden = true;
       if (s.kind === 'still') $('#softSubLead').textContent = '가만히 계셨네요 · 가볍게 탭해 주세요 · ';
       else if (eyeLead) $('#softSubLead').textContent = '눈을 감고 계신가요? 생각 정리 중이면 탭해 주세요 · ';
       else $('#softSubLead').textContent = '가볍게 탭해 주세요 · ';
@@ -2475,6 +2871,13 @@ img{max-width:100%}
       var handTxt = !cm.hand ? '손 –' : (ai.handLm ? (ai.handCount > 0 ? '손 ' + ai.handCount + '개' : '손 ✗') : '손 …');
       sp.textContent = faceTxt + ' · ' + handTxt + ' · 움직임 ' + ai.motionScore + '%';
     } else sp.hidden = true;
+    /* v2.4 미리보기 위 얇은 경고 뱃지 — 다른 폰 감지 중일 때만 */
+    var pw = $('#camPhoneWarn');
+    if (pw) {
+      var showPw = !!(ai.active && S.settings.phoneDetect && (phone.alert || phone.detected));
+      pw.hidden = !showPw;
+      if (showPw) pw.textContent = phone.alert ? '📱 다른 폰 감지 · 확인 필요' : '📱 다른 폰 감지 중';
+    }
     renderDiagBadge();
   }
 
@@ -2562,6 +2965,7 @@ img{max-width:100%}
       $('#candDrowsyRow').classList.remove('is-hot');
       $('#candAwayRow').classList.remove('is-hot');
       $('#sensorNote').textContent = '카메라를 켜면 여기서 AI가 내 얼굴·손·움직임을 어떻게 읽는지 실시간으로 볼 수 있어요.';
+      updatePhoneRow();
       renderCamOverlay();
       return;
     }
@@ -2681,6 +3085,7 @@ img{max-width:100%}
     else if (S.running) $('#sensorNote').textContent = '최근 추론 ' + (ai.inferMs ? ai.inferMs.toFixed(0) + 'ms' : '—') + ' · 평소 초당 2~3회, 확인이 필요할 때만 더 자주 살펴봐요.';
     else $('#sensorNote').textContent = 'AI가 얼굴·손·움직임을 읽고 있어요. "공부 시작"을 누르면 이 판정으로 순공·졸음·자리 비움을 기록해요.';
 
+    updatePhoneRow();
     renderCamOverlay();
   }
 
@@ -2832,6 +3237,7 @@ img{max-width:100%}
     renderTimeline(now);
     $('#parentSummary').textContent = buildParentSummary(now);
     renderWeekChart();
+    renderPhoneSummary();
   }
 
   /* ══════════════════════════════════════════════════════════════
@@ -3372,6 +3778,10 @@ img{max-width:100%}
       save();
       toast(S.settings.autoCam ? '공부 시작 시 카메라 자동 켜기를 켰어요' : '공부 시작 시 카메라 자동 켜기를 껐어요');
     });
+    // v2.4 다른 폰 감지 토글 (기본 ON)
+    $('#phoneDetectToggle').addEventListener('click', function () {
+      setPhoneDetect(!S.settings.phoneDetect, true);
+    });
     // v2.3 진동 알림 세기 (끔/약/보통/강) + 테스트
     $$('#vibeSeg .vibe-btn').forEach(function (b) {
       b.addEventListener('click', function () { setVibeLevel(b.getAttribute('data-vibe'), true); });
@@ -3422,6 +3832,7 @@ img{max-width:100%}
           x.setAttribute('aria-checked', on ? 'true' : 'false');
         });
         save();
+        phone.candMs = 0; phone.alert = null;   /* v2.4 모드가 바뀌면 후보·카드 초기화 */
         renderSensor();
         renderSoftCheck();
         toast(MODES[m].label + '로 설정했어요 (' + (MODES[m].drowsyMs / 1000) + '초 · ' + (MODES[m].awayMs / 1000) + '초)');
@@ -3431,7 +3842,10 @@ img{max-width:100%}
     $$('#camModePills .cm-pill').forEach(function (b) {
       b.addEventListener('click', function () { setCamMode(b.getAttribute('data-cam-mode')); });
     });
-    $('#btnSoftConfirm').addEventListener('click', confirmSoft);
+    $('#btnSoftConfirm').addEventListener('click', function () {
+      if (phone.alert) confirmPhoneStudy(); else confirmSoft();
+    });
+    $('#btnSoftBreak').addEventListener('click', phoneTakeBreak);
     // simulation
     $$('.sim-btn').forEach(function (b) {
       b.addEventListener('click', function () { simulate(b.getAttribute('data-sim')); });
@@ -3441,6 +3855,7 @@ img{max-width:100%}
       aiDriving = true;
       ai.drowsySince = null; ai.awaySince = null; ai.stillSince = null; ai.drowsyRecoverAt = 0; ai.faceReturnAt = 0;
       ai.soft = null; ai.fast = false; ai.confirmGraceUntil = 0;
+      phone.alert = null; phone.candMs = 0; phone.missMs = 0;
       renderManualPill();
       renderSoftCheck();
       if (S.running) setStatus('study');
@@ -3498,6 +3913,7 @@ img{max-width:100%}
     S = defaultState(todayStr());
     S.settings = settings;
     S.subject = subject;
+    phoneResetAll(true);
     closeSheets();
     save();
     renderSubjectChips();
@@ -3537,6 +3953,7 @@ img{max-width:100%}
     setSwitch($('#swWakeLock'), S.settings.wakeLock);
     setSwitch($('#swSensor'), S.settings.showSensor);
     setSwitch($('#autoCamToggle'), S.settings.autoCam);
+    setSwitch($('#phoneDetectToggle'), S.settings.phoneDetect);
     renderVibe();
     $$('#modeSeg .seg').forEach(function (x) {
       var on = x.getAttribute('data-mode') === S.settings.mode;
@@ -3575,14 +3992,18 @@ img{max-width:100%}
     renderControls();
     renderBanner();
     if (ai.active) renderSensor();
-    if (ai.soft) renderSoftCheck();
+    if (phone.alert) {
+      /* v2.4 확인 카드 카운트다운 만료(응답 없음) → 폰 사용 기록 */
+      if (phoneNow() >= phone.alert.deadline) expirePhoneAlert();
+      else renderSoftCheck();
+    } else if (ai.soft) renderSoftCheck();
     if (activeTab === 'report' && S.running && tickCount % 8 === 0) renderReport(now);
   }
 
   // debug / verification hook (read-only snapshot)
   window.__SG = {
-    version: 2.3,
-    build: 'v2.3',
+    version: 2.4,
+    build: 'v2.4',
     engine: '3way',
     state: function () { return JSON.parse(JSON.stringify(S)); },
     stats: function () { return computeStats(); },
@@ -3625,7 +4046,8 @@ img{max-width:100%}
         confirmGraceUntil: ai.confirmGraceUntil, reason: ai.reason, fast: ai.fast,
         thresholds: thresholds(),
         fps: ai.fps, inferMs: ai.inferMs, drowsySince: ai.drowsySince, awaySince: ai.awaySince, stillSince: ai.stillSince,
-        baseR: ai.baseR, manualOverride: manualOverride, aiDriving: aiDriving
+        baseR: ai.baseR, manualOverride: manualOverride, aiDriving: aiDriving,
+        phoneReady: !!ai.phoneLm, phoneLoading: ai.phoneLoading, phoneError: ai.phoneError ? (ai.phoneError.message || 'error') : null
       };
     },
     tab: function () { return activeTab; },
@@ -3637,6 +4059,19 @@ img{max-width:100%}
     setVibeLevel: function (level) { setVibeLevel(level, false); return S.settings.vibeLevel; },
     triggerVibration: function () { return triggerVibration(); },
     testVibration: function () { return testVibration(); },
+    /* v2.4 · 다른 폰 감지 검증용 */
+    phoneDetect: function () { return !!S.settings.phoneDetect; },
+    setPhoneDetect: function (on) { return setPhoneDetect(!!on, false); },
+    phoneState: function () { return phoneState(); },
+    injectPhoneSample: function (detected, score, dt) { return injectPhoneSample(detected, score, dt); },
+    phoneConfig: function () {
+      return {
+        model: PHONE.model, label: PHONE.label, scoreThreshold: PHONE.scoreThreshold, inferMs: PHONE.inferMs,
+        testHoldMs: PHONE.testHoldMs, realHoldMs: PHONE.realHoldMs,
+        testCooldownMs: PHONE.testCooldownMs, realCooldownMs: PHONE.realCooldownMs, missResetMs: PHONE.missResetMs,
+        testSoftMs: MODES.test.softMs, realSoftMs: MODES.real.softMs
+      };
+    }
   };
   function diagEl() { return document.getElementById('camDiagPill'); }
 
