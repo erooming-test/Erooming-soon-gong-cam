@@ -218,6 +218,8 @@ img{max-width:100%}
 #sBlink{font-size:12px;line-height:1.25;letter-spacing:-0.01em}
 .sensor-ear{margin-top:6px;font-size:10.5px;font-weight:600;color:var(--text-dim);font-variant-numeric:tabular-nums;line-height:1.4}
 .sensor-ear.warn{color:#FCD34D;font-weight:700}
+.sensor-look{margin-top:3px;font-size:10.5px;font-weight:600;color:var(--text-dim);font-variant-numeric:tabular-nums;line-height:1.4}
+.sensor-look.on{color:#FFB166;font-weight:700}
 .sensor-cand{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .cand-row{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:7px 10px;display:flex;flex-direction:column;gap:2px}
 .cand-row span{font-size:10.5px;color:var(--text-dim);font-weight:600}
@@ -677,7 +679,7 @@ img{max-width:100%}
         <div class="cam-actions">
           <button class="btn btn-softaccent" id="btnCamToggle" type="button">📷 카메라 켜고 AI 판정 시작</button>
         </div>
-        <p class="cam-tip" id="camTip">💡 책상 좌·우 모서리에 비스듬히 두면 조명 역광을 피하고 얼굴·손이 잘 잡혀요.</p>
+        <p class="cam-tip" id="camTip">💡 자동 화면 회전을 끄고 폰을 옆으로 거치해도 각도를 자동 보정해요. 좌·우 모서리에 두면 조명 역광도 피할 수 있어요.</p>
         <div class="cam-mode-block">
           <div class="mini-label">공부 스타일 모드</div>
           <div class="cam-mode-pills" id="camModePills" role="radiogroup" aria-label="공부 스타일 모드">
@@ -725,6 +727,7 @@ img{max-width:100%}
           <div class="sensor-reason"><span>현재 판정 이유</span><b id="sReason">카메라 꺼짐</b></div>
           <div class="sensor-bar-row"><span>눈 감김</span><div class="meter"><i id="mBlink"></i></div><em id="mBlinkTxt">0%</em></div>
           <div class="sensor-ear" id="sEar">EAR —</div>
+          <div class="sensor-look" id="sLook">아래 시선 —</div>
           <div class="sensor-bar-row"><span>고개 숙임</span><div class="meter"><i id="mPitch"></i></div><em id="mPitchTxt">정상</em></div>
           <div class="sensor-bar-row"><span>움직임</span><div class="meter"><i id="mMotion"></i></div><em id="mMotionTxt">정지</em></div>
           <div class="sensor-cand">
@@ -862,7 +865,7 @@ img{max-width:100%}
         <div class="card-title">📱 사용 순서</div>
         <ol class="guide-steps">
           <li><b>과목 선택</b>오늘 공부할 과목을 고르고 <b>공부 시작</b>을 눌러요. <b>공부 시작 시 카메라 자동 켜기</b>가 켜져 있으면 버튼 한 번으로 카메라·AI 판정까지 바로 시작돼요.</li>
-          <li><b>공부 스타일 · 거치</b>책상 필기 위주면 <b>자동 (45° 추천)</b>, 얼굴을 자주 가리면 <b>책상·손 전용</b>, 인강이면 <b>인강 모드</b>를 골라요. 폰은 책상 좌·우 모서리에 비스듬히 두면 옆각 구도도 <b>가까운 눈 기준</b>으로 자동 전환돼요.</li>
+          <li><b>공부 스타일 · 거치</b>책상 필기 위주면 <b>자동 (45° 추천)</b>, 얼굴을 자주 가리면 <b>책상·손 전용</b>, 인강이면 <b>인강 모드</b>를 골라요. 폰은 책상 좌·우 모서리에 비스듬히 두면 옆각 구도도 <b>가까운 눈 기준</b>으로 자동 전환돼요. <b>자동 화면 회전을 끄고 폰을 옆으로(가로) 거치</b>해도 얼굴 기울기를 자동 보정하고, 책·노트를 내려다볼 때는 <b>독서 보호</b>로 졸음을 오해하지 않아요.</li>
           <li><b>카메라 켜기</b>브라우저가 카메라 권한을 묻으면 <b>허용</b>을 눌러요. (HTTPS 주소에서만 열려요) 가로로 눕히면 왼쪽은 타이머·버튼, 오른쪽은 카메라가 화면을 꽉 채우는 2단으로 바뀌어요.</li>
           <li><b>진동 알림</b>눈 감김·졸음·자리 비움 알림은 진동 세기를 <b>끔·약·보통·강</b>에서 고를 수 있어요(기본 약 · 짧게 1회). 조용한 매장에서는 <b>약</b> 또는 <b>끔</b>을 추천해요.</li>
           <li><b>다른 폰 감지</b>손에 든 다른 스마트폰이 <b>5초</b>(실전 20초) 이상 잡히면 바로 기록하지 않고 <b>"스마트폰이 감지됐어요"</b> 카드로 먼저 물어봐요. <b>공부용이에요</b>를 누르면 유예(체험 30초 · 실전 5분) 동안 다시 묻지 않고, 응답이 없으면 <b>폰 사용</b>으로 기록돼요. 폰을 내려놓으면 후보·유예가 초기화돼요.</li>
@@ -903,7 +906,7 @@ img{max-width:100%}
         <a class="btn btn-soft btn-sm btn-block" href="pickle://mini-app?id=865bd84f-7fd7-4f95-898f-3ec8eff00ace" style="margin-top:10px">앱에서 1단계 미니앱 열기</a>
       </section>
 
-      <p class="guide-foot">이루밍스터디카페 · 이루밍 순공 캠 LIVE v2.4 (다른 폰 감지 · 1탭 확인 · 5분 유예)<br>GitHub Pages HTTPS · 영상 전송 0건 · 인생은 속도보다 방향</p>
+      <p class="guide-foot">이루밍스터디카페 · 이루밍 순공 캠 LIVE v2.5 (90° 회전 보정 · 책 보기 보호 · 다른 폰 감지 · 1탭 확인 · 5분 유예)<br>GitHub Pages HTTPS · 영상 전송 0건 · 인생은 속도보다 방향</p>
     </section>
   </main>
 
@@ -1108,6 +1111,12 @@ img{max-width:100%}
   };
   /* v2.2 · 조명/밝기 진단 기준 (0–255 luma, 64×48 축소 프레임) */
   var LIGHT = { dark: 45, bright: 225, faceDark: 62, faceBright: 235, backlightFactor: 0.62 };
+  /* v2.5 · 얼굴 기울기(roll) 보정 + 책 보기(아래 응시) 보호 기준
+     - ROLL.tilt: |rollDeg| ≥ 25° 이면 회전 보정 표시(폰을 옆으로 눕혀 거치한 경우)
+     - LOOK.down: eyeLookDown 평균(SIDE는 가까운 눈) ≥ 0.35 → 아래 응시(책·필기)로 보고
+       졸음 눈 감김은 완전히 감았을 때만(blink ≥ 0.72 AND EAR < 0.14) 인정한다 */
+  var ROLL = { tilt: 25 };
+  var LOOK = { down: 0.35, blink: 0.72, ear: 0.14 };
 
   function $(sel, root) { return (root || document).querySelector(sel); }
   function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
@@ -1553,6 +1562,9 @@ img{max-width:100%}
     /* v2.2 구도(FRONT/SIDE) · 가까운 눈 · 조명 진단 */
     side: false, pose: null, yawRatio: null, yawRaw: null, eyeAsym: null, eyeSpanRatio: null,
     eyeSpanL: null, eyeSpanR: null, nearEye: null, nearBlend: null, nearEar: null,
+    /* v2.5 얼굴 기울기(roll) 정렬 · 아래 응시(책 보기) 보호 */
+    rollDeg: null, rollMirrored: false, tilted: false,
+    lookDownL: 0, lookDownR: 0, lookDownAvg: 0, lookDownNow: 0, reading: false,
     meanLuma: null, faceLuma: null, faceBox: null, lumaCur: null,
     light: 'ok', lightLabel: '', diagText: '', diagTone: '',
     baseR: 0.5,
@@ -1857,6 +1869,9 @@ img{max-width:100%}
   function resetPoseLight() {
     ai.side = false; ai.pose = null; ai.yawRatio = null; ai.yawRaw = null; ai.eyeAsym = null; ai.eyeSpanRatio = null;
     ai.eyeSpanL = null; ai.eyeSpanR = null; ai.nearEye = null; ai.nearBlend = null; ai.nearEar = null;
+    /* v2.5 기울기 보정 · 아래 응시(독서 보호) 초기화 */
+    ai.rollDeg = null; ai.rollMirrored = false; ai.tilted = false;
+    ai.lookDownL = 0; ai.lookDownR = 0; ai.lookDownAvg = 0; ai.lookDownNow = 0; ai.reading = false;
     ai.meanLuma = null; ai.faceLuma = null; ai.faceBox = null; ai.lumaCur = null;
     ai.light = 'ok'; ai.lightLabel = ''; ai.diagText = ''; ai.diagTone = '';
     lastDiag = { text: '', tone: '', at: 0 };
@@ -2215,7 +2230,7 @@ img{max-width:100%}
     }
 
     if (cm.face && ai.faceLm) processFaceResult(fres);
-    else { ai.face = false; ai.blink = 0; ai.blinkL = 0; ai.blinkR = 0; ai.blinkMax = 0; ai.earL = null; ai.earR = null; ai.earAvg = null; ai.blinkReason = ''; ai.ratio = null; ai.pitchDeg = null; ai.pitchDown = false; ai.blinkDown = false; ai.pose = null; ai.side = false; ai.yawRatio = null; ai.eyeAsym = null; ai.eyeSpanRatio = null; ai.nearEye = null; ai.nearBlend = null; ai.nearEar = null; ai.faceBox = null; }
+    else { ai.face = false; ai.blink = 0; ai.blinkL = 0; ai.blinkR = 0; ai.blinkMax = 0; ai.earL = null; ai.earR = null; ai.earAvg = null; ai.blinkReason = ''; ai.ratio = null; ai.pitchDeg = null; ai.pitchDown = false; ai.blinkDown = false; ai.pose = null; ai.side = false; ai.yawRatio = null; ai.eyeAsym = null; ai.eyeSpanRatio = null; ai.nearEye = null; ai.nearBlend = null; ai.nearEar = null; ai.faceBox = null; ai.rollDeg = null; ai.rollMirrored = false; ai.tilted = false; ai.lookDownL = 0; ai.lookDownR = 0; ai.lookDownAvg = 0; ai.lookDownNow = 0; ai.reading = false; }
     faceLumaFromBox();
     computeLight();
 
@@ -2297,14 +2312,52 @@ img{max-width:100%}
     return isFinite(r) ? r : null;
   }
 
-  /* v2.2 · 수평 회전(yaw) 근사 — 순수 함수. 랜드마크 배열만으로 계산한다.
+  /* v2.5 · 얼굴 기울기(roll) — 두 눈 외측(33·263) 벡터의 각도.
+     폰을 옆으로 눕혀 거치(자동 화면 회전 OFF + 가로 거치)하면 얼굴이 60~90° 기울어 들어온다.
+     화면 미러링/좌우 방향에 따라 dx가 음수일 수 있으므로 각도를 (-90°, 90°]로 접고 mirrored 표시. */
+  function faceRoll(lm) {
+    var out = { rollDeg: null, mirrored: false, rad: 0 };
+    if (!lm || lm.length <= 263) return out;
+    var a = lm[33], b = lm[263];
+    if (!a || !b) return out;
+    var dx = b.x - a.x, dy = b.y - a.y;
+    if (Math.abs(dx) < 1e-9 && Math.abs(dy) < 1e-9) return out;
+    var deg = Math.atan2(dy, dx) * 180 / Math.PI;
+    var mirrored = false;
+    if (deg > 90) { deg -= 180; mirrored = true; }
+    else if (deg < -90) { deg += 180; mirrored = true; }
+    out.rollDeg = deg; out.mirrored = mirrored; out.rad = deg * Math.PI / 180;
+    return out;
+  }
+
+  /* v2.5 · 역회전(roll 정렬) — 눈 중심을 원점으로 되돌린 새 랜드마크 배열.
+     roll만큼 반대로 돌리고(x' = x·cos + y·sin, y' = -x·sin + y·cos), mirrored면 x를 한 번 뒤집어
+     정렬된 좌표계에서는 두 눈이 항상 수평(같은 y, 33 → 263 좌→우 +x 방향)이 되게 정규화한다. */
+  function rotateLm(lm, rr) {
+    if (!lm || !lm.length) return lm;
+    rr = rr || faceRoll(lm);
+    if (rr.rollDeg == null) return lm;
+    var c = Math.cos(rr.rad), s = Math.sin(rr.rad);
+    var cx = (lm[33].x + lm[263].x) / 2, cy = (lm[33].y + lm[263].y) / 2;
+    var sign = rr.mirrored ? -1 : 1;
+    var out = new Array(lm.length);
+    for (var i = 0; i < lm.length; i++) {
+      var p = lm[i];
+      if (!p) { out[i] = p; continue; }
+      var x = p.x - cx, y = p.y - cy;
+      out[i] = { x: sign * (x * c + y * s), y: -x * s + y * c };
+    }
+    return out;
+  }
+
+  /* v2.2 · 수평 회전(yaw) 근사 — 순수 함수. v2.5부터는 기울기 정렬된 좌표(u)로 계산한다.
      - yaw: 코끝이 양 볼(234·454) 중앙에서 벗어난 정도 ÷ 볼 너비 절반 (정면 0)
      - eyeAsym: 코끝~좌/우 눈 외측(33·263) '수평' 거리 비(작은/큰) (정면 1)
      - spanRatio: 좌/우 눈 너비 비(작은/큰) — 먼 쪽 눈이 가려지면 작아진다 */
-  function yawGeometry(lm) {
+  function yawGeometryOf(u) {
     var out = { yaw: null, eyeAsym: null, spanL: null, spanR: null, spanRatio: null };
-    if (!lm || lm.length <= 454) return out;
-    var cheekL = lm[234], cheekR = lm[454], nose = lm[1], eyeLo = lm[33], eyeHi = lm[263], inLo = lm[133], inHi = lm[362];
+    if (!u || u.length <= 454) return out;
+    var cheekL = u[234], cheekR = u[454], nose = u[1], eyeLo = u[33], eyeHi = u[263], inLo = u[133], inHi = u[362];
     if (!cheekL || !cheekR || !nose || !eyeLo || !eyeHi || !inLo || !inHi) return out;
     var midX = (cheekL.x + cheekR.x) / 2;
     var halfW = Math.abs(cheekR.x - cheekL.x) / 2;
@@ -2323,6 +2376,83 @@ img{max-width:100%}
     return out;
   }
 
+  function yawGeometry(lm) {
+    var rr = faceRoll(lm);
+    var out = yawGeometryOf(rotateLm(lm, rr));
+    out.rollDeg = rr.rollDeg; out.mirrored = rr.mirrored;
+    return out;
+  }
+
+  /* v2.5 · 눈 감김 vs 책 보기(아래 응시) 판정 — 순수 함수.
+     o = { bl, br, earL, earR, lookDownL, lookDownR, side, nearEye }
+     - 정면/수평 응시(lookDown < 0.35): v2.1~v2.4 FRONT/SIDE 이중 판정 그대로
+     - 아래 응시(≥ 0.35): 독서·필기 중 윗눈꺼풀이 내려와 blink가 올라가므로, 완전히 감았을 때만
+       (blink ≥ 0.72 AND EAR < 0.14) 눈 감김으로 판정한다 */
+  function eyeDecision(o) {
+    o = o || {};
+    var bl = +o.bl || 0, br = +o.br || 0;
+    var earL = o.earL == null ? null : o.earL, earR = o.earR == null ? null : o.earR;
+    var ldL = +o.lookDownL || 0, ldR = +o.lookDownR || 0;
+    var blinkAvg = (bl + br) / 2, blinkMax = Math.max(bl, br);
+    var avgEar = (earL != null && earR != null) ? (earL + earR) / 2 : null;
+    var minEar = (earL != null && earR != null) ? Math.min(earL, earR) : null;
+    var lookAvg = (ldL + ldR) / 2;
+    var lookVal = o.side ? (o.nearEye === 'L' ? ldL : ldR) : lookAvg;
+    var reading = lookVal >= LOOK.down;
+    var blinkDown = false, blinkReason = '', blink = 0;
+    if (o.side) {
+      /* 측면/모서리 모드: 먼 쪽 눈은 원근·가림으로 찌그러져 오탐이 나므로 카메라 쪽 가까운 눈 1개만 본다 */
+      var nearBlend = o.nearEye === 'L' ? bl : br;
+      var nearEar = o.nearEye === 'L' ? earL : earR;
+      var sideBlend, sideEar;
+      if (reading) {
+        sideBlend = nearBlend >= LOOK.blink;
+        sideEar = nearEar != null && nearEar < LOOK.ear;
+        blinkDown = sideBlend && sideEar;
+        blinkReason = blinkDown ? 'side-both' : '';
+      } else {
+        sideBlend = nearBlend >= YAW.blend;
+        sideEar = nearEar != null && nearEar < YAW.ear;
+        blinkDown = sideBlend || sideEar;
+        blinkReason = blinkDown ? ((sideBlend && sideEar) ? 'side-both' : (sideBlend ? 'side-blend' : 'side-ear')) : '';
+      }
+      blink = nearBlend;
+    } else {
+      var blendClosed, earClosed;
+      if (reading) {
+        blendClosed = blinkMax >= LOOK.blink;
+        earClosed = avgEar != null && avgEar < LOOK.ear;
+        blinkDown = blendClosed && earClosed;
+        blinkReason = blinkDown ? 'both' : '';
+      } else {
+        blendClosed = (blinkMax >= 0.42) || (blinkAvg >= 0.38);
+        earClosed = (earL != null && earR != null) && (avgEar < 0.21 || minEar < 0.19);
+        blinkDown = blendClosed || earClosed;
+        blinkReason = blinkDown ? ((blendClosed && earClosed) ? 'both' : (blendClosed ? 'blend' : 'ear')) : '';
+      }
+      /* 표시용 눈 감김 값: 평균과 최대값(0.92배로 눌러 과장 방지) 중 큰 쪽 — 한쪽 눈만 감겨도 미터가 반응 */
+      blink = Math.max(blinkAvg, blinkMax * 0.92);
+    }
+    return {
+      blinkDown: blinkDown, blinkReason: blinkReason, blink: blink, blinkMax: blinkMax, blinkAvg: blinkAvg,
+      avgEar: avgEar, minEar: minEar, lookDownL: ldL, lookDownR: ldR, lookDownAvg: lookAvg, lookDown: lookVal, reading: reading
+    };
+  }
+
+  /* v2.5 · 검증용 — 기울기 정렬 좌표로 계산한 구도·EAR·고개·roll 묶음 */
+  function rollGeometry(lm) {
+    var rr = faceRoll(lm);
+    var u = rotateLm(lm, rr);
+    var g = yawGeometryOf(u);
+    g.rollDeg = rr.rollDeg; g.mirrored = rr.mirrored;
+    g.tilted = rr.rollDeg != null && Math.abs(rr.rollDeg) >= ROLL.tilt;
+    g.earL = eyeEar(u, 159, 145, 33, 133);
+    g.earR = eyeEar(u, 386, 374, 362, 263);
+    g.earAvg = (g.earL != null && g.earR != null) ? (g.earL + g.earR) / 2 : null;
+    g.pitchRatio = pitchRatioFromLandmarks(u);
+    return g;
+  }
+
   function processFaceResult(res) {
     var hasFace = !!(res && res.faceLandmarks && res.faceLandmarks.length > 0);
     ai.face = hasFace;
@@ -2330,6 +2460,8 @@ img{max-width:100%}
     var bl = 0, br = 0, earL = null, earR = null, avgEar = null, minEar = null, blinkReason = '';
     var yawRaw = null, eyeAsym = null, spanL = null, spanR = null, spanRatio = null;
     var nearEye = null, nearBlend = null, nearEar = null, side = false, pose = null, faceBox = null;
+    var rollDeg = null, rollMir = false, tilted = false;
+    var ldL = 0, ldR = 0, ldAvg = 0, ldNow = 0, reading = false;
     if (hasFace) {
       var lm = res.faceLandmarks[0];
       var cats = (res.faceBlendshapes && res.faceBlendshapes[0]) ? res.faceBlendshapes[0].categories : null;
@@ -2337,19 +2469,25 @@ img{max-width:100%}
         for (var i = 0; i < cats.length; i++) {
           if (cats[i].categoryName === 'eyeBlinkLeft') bl = cats[i].score;
           else if (cats[i].categoryName === 'eyeBlinkRight') br = cats[i].score;
+          else if (cats[i].categoryName === 'eyeLookDownLeft') ldL = cats[i].score;
+          else if (cats[i].categoryName === 'eyeLookDownRight') ldR = cats[i].score;
         }
       }
       ai.blinkL = bl; ai.blinkR = br;
-      blinkAvg = (bl + br) / 2;
-      blinkMax = Math.max(bl, br);
-      /* 45° 위 대각선처럼 한쪽 눈이 원근으로 찌그러져 blendshape 점수가 낮게 나와도
-         눈꺼풀 랜드마크 거리(EAR)로 한쪽이라도 완전히 감히면 잡는다 */
-      earL = eyeEar(lm, 159, 145, 33, 133);
-      earR = eyeEar(lm, 386, 374, 362, 263);
+
+      /* ── v2.5: 얼굴 기울기(roll) 자동 보정 — 두 눈 외측(33·263)을 수평으로 정렬한 좌표계에서 계산 ── */
+      var rr = faceRoll(lm);
+      var uLm = rotateLm(lm, rr);
+      rollDeg = rr.rollDeg; rollMir = !!rr.mirrored;
+      tilted = rollDeg != null && Math.abs(rollDeg) >= ROLL.tilt;
+
+      /* 45° 위 대각선·가로 거치(90°)처럼 눈이 찌그러져도 정렬된 랜드마크 거리(EAR)로 잡는다 */
+      earL = eyeEar(uLm, 159, 145, 33, 133);
+      earR = eyeEar(uLm, 386, 374, 362, 263);
       if (earL != null && earR != null) { avgEar = (earL + earR) / 2; minEar = Math.min(earL, earR); }
 
       /* ── v2.2: 구도 판정(정면 FRONT ↔ 측면·모서리 SIDE) — 책상 좌·우 모서리 거치 대응 ── */
-      var geo = yawGeometry(lm);
+      var geo = yawGeometryOf(uLm);
       yawRaw = geo.yaw; eyeAsym = geo.eyeAsym; spanL = geo.spanL; spanR = geo.spanR; spanRatio = geo.spanRatio;
       if (yawRaw != null) ai.yawRatio = ai.yawRatio == null ? yawRaw : ai.yawRatio * YAW.smooth + yawRaw * (1 - YAW.smooth);
       if (eyeAsym != null) ai.eyeAsym = ai.eyeAsym == null ? eyeAsym : ai.eyeAsym * YAW.smooth + eyeAsym * (1 - YAW.smooth);
@@ -2368,20 +2506,15 @@ img{max-width:100%}
         nearEye = (yS != null && Math.abs(yS) > 1e-4) ? (yS > 0 ? 'L' : 'R') : ((spanL != null && spanR != null && spanL >= spanR) ? 'L' : 'R');
         nearBlend = nearEye === 'L' ? bl : br;
         nearEar = nearEye === 'L' ? earL : earR;
-        var sideBlend = nearBlend >= YAW.blend;
-        var sideEar = nearEar != null && nearEar < YAW.ear;
-        blinkDown = sideBlend || sideEar;
-        blinkReason = blinkDown ? ((sideBlend && sideEar) ? 'side-both' : (sideBlend ? 'side-blend' : 'side-ear')) : '';
-        blink = nearBlend;   /* 미터·표시용: 가까운 눈 점수 */
-      } else {
-        var blendClosed = (blinkMax >= 0.42) || (blinkAvg >= 0.38);
-        var earClosed = (earL != null && earR != null) && (avgEar < 0.21 || minEar < 0.19);
-        blinkDown = blendClosed || earClosed;
-        blinkReason = blinkDown ? ((blendClosed && earClosed) ? 'both' : (blendClosed ? 'blend' : 'ear')) : '';
-        /* 표시용 눈 감김 값: 평균과 최대값(0.92배로 눌러 과장 방지) 중 큰 쪽 — 한쪽 눈만 감겨도 미터가 반응 */
-        blink = Math.max(blinkAvg, blinkMax * 0.92);
       }
-      ratio = pitchRatioFromLandmarks(lm);
+
+      /* ── v2.5: 책 보기(아래 응시) vs 진짜 눈 감김 분리 — eyeLookDown이 높으면 완전 감김만 졸음 ── */
+      var dec = eyeDecision({ bl: bl, br: br, earL: earL, earR: earR, lookDownL: ldL, lookDownR: ldR, side: side, nearEye: nearEye });
+      blinkDown = dec.blinkDown; blinkReason = dec.blinkReason; blink = dec.blink;
+      blinkMax = dec.blinkMax; blinkAvg = dec.blinkAvg;
+      ldAvg = dec.lookDownAvg; ldNow = dec.lookDown; reading = dec.reading;
+
+      ratio = pitchRatioFromLandmarks(uLm);
       if (ratio != null) {
         if (!ai.baseR) ai.baseR = 0.5;
         if (!blinkDown && Math.abs(ratio - ai.baseR) < 0.035) {
@@ -2391,7 +2524,7 @@ img{max-width:100%}
         deg = Math.atan((ratio - ai.baseR) / 0.175) * 180 / Math.PI;
         pitchDown = deg > 25;
       }
-      /* 얼굴 영역 바운딩 박스 — 조명 진단용(다음 프레임의 64×48 휘도로 얼굴 밝기를 잼) */
+      /* 얼굴 영역 바운딩 박스 — 조명 진단용(다음 프레임의 64×48 휘도로 얼굴 밝기를 잼). 원시 이미지 좌표 기준 */
       var bx0 = 1, by0 = 1, bx1 = 0, by1 = 0;
       for (var k = 0; k < lm.length; k++) {
         var p = lm[k];
@@ -2416,6 +2549,8 @@ img{max-width:100%}
     ai.yawRaw = yawRaw;
     ai.eyeSpanL = spanL; ai.eyeSpanR = spanR;
     ai.nearEye = nearEye; ai.nearBlend = nearBlend; ai.nearEar = nearEar;
+    ai.rollDeg = rollDeg; ai.rollMirrored = rollMir; ai.tilted = tilted;
+    ai.lookDownL = ldL; ai.lookDownR = ldR; ai.lookDownAvg = ldAvg; ai.lookDownNow = ldNow; ai.reading = reading;
     ai.faceBox = faceBox;
     ai.ratio = ratio;
     ai.pitchDeg = deg;
@@ -2457,6 +2592,7 @@ img{max-width:100%}
     else if (!ai.face) d = { text: '얼굴 미감지' + (lightWarn ? ' · ' + ai.lightLabel : ''), tone: 'warn' };
     else {
       d = { text: ai.side ? '측면 모드(가까운 눈)' : '정면 OK', tone: ai.side ? 'side' : 'ok' };
+      if (ai.tilted) d.text += ' · 회전 보정';   /* v2.5: 기울기(roll) 자동 정렬 중 */
       if (lightWarn) { d.text += ' · ' + ai.lightLabel; d.tone = 'warn'; }
     }
     /* v2.4 다른 폰 감지 중/유예 중이면 1초 진단 배지에 간결하게 반영 (예: 정면 OK · 폰 감지) */
@@ -2958,6 +3094,7 @@ img{max-width:100%}
       });
       $('#sReason').textContent = ai.loading ? 'AI 준비 중…' : (ai.error ? '카메라 오류' : '카메라 꺼짐');
       var earReset = $('#sEar'); if (earReset) { earReset.textContent = 'EAR —'; earReset.className = 'sensor-ear'; }
+      var lookReset = $('#sLook'); if (lookReset) { lookReset.textContent = '아래 시선 —'; lookReset.className = 'sensor-look'; }
       $('#mBlink').style.width = '0%'; $('#mBlink').className = '';
       $('#mPitch').style.width = '0%'; $('#mPitch').className = '';
       $('#mMotion').style.width = '0%'; $('#mMotion').className = '';
@@ -3013,10 +3150,12 @@ img{max-width:100%}
     var lPct = Math.round((ai.blinkL || 0) * 100), rPct = Math.round((ai.blinkR || 0) * 100);
     var blinkTxt = blinkPct + '% (L' + lPct + '/R' + rPct + ')';
     if (ai.side) blinkTxt += ' · 측면 ' + (ai.nearEye === 'L' ? 'L' : 'R') + '눈';
-    else if (ai.blinkReason === 'ear' || ai.blinkReason === 'both') blinkTxt += ' · EAR';
+    else if (!ai.reading && (ai.blinkReason === 'ear' || ai.blinkReason === 'both')) blinkTxt += ' · EAR';
+    if (cm.face && ai.face && ai.reading) blinkTxt += ' · 독서 보호';   /* v2.5: 아래 응시(책 보기) 보호 중 */
     $('#sBlink').textContent = cm.face ? blinkTxt : '—';
     $('#sBlink').className = (cm.face && ai.blinkDown) ? 'warn' : '';
-    $('#mBlink').style.width = clamp(ai.blink / 0.42 * 100, 0, 100) + '%';
+    /* v2.5: 독서 보호 중에는 완전 감김 기준(0.72)으로 미터를 찍는다 */
+    $('#mBlink').style.width = clamp(ai.blink / ((ai.reading ? LOOK.blink : 0.42)) * 100, 0, 100) + '%';
     $('#mBlink').className = (cm.face && ai.blinkDown) ? 'warn' : '';
     $('#mBlinkTxt').textContent = blinkPct + '%';
     var earEl = $('#sEar');
@@ -3024,10 +3163,10 @@ img{max-width:100%}
       if (cm.face && ai.face && ai.earAvg != null) {
         if (ai.side) {
           var nEar = ai.nearEye === 'L' ? ai.earL : ai.earR;
-          earEl.textContent = '측면 ' + (ai.nearEye === 'L' ? 'L' : 'R') + '눈 EAR ' + (nEar != null ? nEar.toFixed(2) : '—') + ' (L ' + ai.earL.toFixed(2) + ' / R ' + ai.earR.toFixed(2) + ') · 닫힘 기준 < 0.21';
+          earEl.textContent = '측면 ' + (ai.nearEye === 'L' ? 'L' : 'R') + '눈 EAR ' + (nEar != null ? nEar.toFixed(2) : '—') + ' (L ' + ai.earL.toFixed(2) + ' / R ' + ai.earR.toFixed(2) + ') · 닫힘 기준 < ' + (ai.reading ? '0.14' : '0.21');
           earEl.className = 'sensor-ear' + (ai.blinkDown ? ' warn' : '');
         } else {
-          earEl.textContent = 'EAR ' + ai.earAvg.toFixed(2) + ' (L ' + ai.earL.toFixed(2) + ' / R ' + ai.earR.toFixed(2) + ') · 닫힘 기준 < 0.21';
+          earEl.textContent = 'EAR ' + ai.earAvg.toFixed(2) + ' (L ' + ai.earL.toFixed(2) + ' / R ' + ai.earR.toFixed(2) + ') · 닫힘 기준 < ' + (ai.reading ? '0.14' : '0.21');
           earEl.className = 'sensor-ear' + ((ai.blinkReason === 'ear' || ai.blinkReason === 'both') ? ' warn' : '');
         }
       } else {
@@ -3036,7 +3175,21 @@ img{max-width:100%}
       }
     }
 
-    /* v2.2 구도(정면/측면) — 코끝 쏠림과 좌우 눈 비대칭으로 판정 */
+    /* v2.5 아래 시선(eyeLookDown) — 0.35 이상이면 '독서 보호'(완전 감김만 졸음으로 인정) */
+    var lookEl = $('#sLook');
+    if (lookEl) {
+      if (cm.face && ai.face) {
+        var ldPct = Math.round((ai.lookDownNow || 0) * 100);
+        var ldLPct = Math.round((ai.lookDownL || 0) * 100), ldRPct = Math.round((ai.lookDownR || 0) * 100);
+        lookEl.textContent = '아래 시선 ' + ldPct + '% (L' + ldLPct + '/R' + ldRPct + ') · ' + (ai.reading ? '독서 보호 (완전 감김만 졸음)' : '수평 응시');
+        lookEl.className = 'sensor-look' + (ai.reading ? ' on' : '');
+      } else {
+        lookEl.textContent = '아래 시선 —';
+        lookEl.className = 'sensor-look';
+      }
+    }
+
+    /* v2.2 구도(정면/측면) — 코끝 쏠림과 좌우 눈 비대칭으로 판정 (v2.5: 기울기 보정 표시) */
     var poseEl = $('#sPose');
     if (!cm.face) { poseEl.textContent = '얼굴 미사용'; poseEl.className = ''; }
     else if (!ai.faceLm) { poseEl.textContent = '불러오는 중…'; poseEl.className = ''; }
@@ -3045,7 +3198,7 @@ img{max-width:100%}
       var degYaw = null;
       if (ai.yawRatio != null) degYaw = Math.atan(Math.abs(ai.yawRatio) / YAW.ratioToTan) * 180 / Math.PI;
       var degTxt = degYaw != null ? (ai.yawRatio >= 0 ? '+' : '-') + Math.round(degYaw) + '°' : '—';
-      poseEl.textContent = (ai.side ? '측면 · ' : '정면 · ') + degTxt;
+      poseEl.textContent = (ai.side ? '측면 · ' : '정면 · ') + degTxt + (ai.tilted ? ' · 기울기 ' + Math.round(Math.abs(ai.rollDeg)) + '°' : '');
       poseEl.className = ai.side ? 'warn' : 'ok';
     }
 
@@ -4006,8 +4159,8 @@ img{max-width:100%}
 
   // debug / verification hook (read-only snapshot)
   window.__SG = {
-    version: 2.4,
-    build: 'v2.4',
+    version: 2.5,
+    build: 'v2.5',
     engine: '3way',
     state: function () { return JSON.parse(JSON.stringify(S)); },
     stats: function () { return computeStats(); },
@@ -4018,8 +4171,40 @@ img{max-width:100%}
     },
     stores: function () { return STORE_ORDER.map(function (k) { return STORES[k]; }); },
     storeFromQuery: function () { return storeFromQuery(); },
-    limits: function () { return { YAW: YAW, LIGHT: LIGHT }; },
+    limits: function () { return { YAW: YAW, LIGHT: LIGHT, ROLL: ROLL, LOOK: LOOK }; },
     yawGeometry: function (lm) { return yawGeometry(lm); },
+    /* v2.5 · 회전(roll) 보정·책 보기 보호 검증용 */
+    rollGeometry: function (lm) { return rollGeometry(lm); },
+    rotateLm: function (lm) { return rotateLm(lm); },
+    faceRoll: function (lm) { return faceRoll(lm); },
+    lookDown: function () {
+      return {
+        left: ai.lookDownL, right: ai.lookDownR, avg: ai.lookDownAvg, now: ai.lookDownNow, reading: ai.reading,
+        threshold: LOOK.down, blinkGate: LOOK.blink, earGate: LOOK.ear
+      };
+    },
+    eyeDecision: function (o) { return eyeDecision(o || {}); },
+    processFace: function (res) {
+      processFaceResult(res);
+      var a = ai;
+      return {
+        blinkDown: a.blinkDown, blinkReason: a.blinkReason, blink: a.blink, blinkMax: a.blinkMax,
+        reading: a.reading, lookDownNow: a.lookDownNow, lookDownAvg: a.lookDownAvg, lookDownL: a.lookDownL, lookDownR: a.lookDownR,
+        rollDeg: a.rollDeg, rollMirrored: a.rollMirrored, tilted: a.tilted,
+        side: a.side, pose: a.pose, yawRatio: a.yawRatio, yawRaw: a.yawRaw, eyeAsym: a.eyeAsym, eyeSpanRatio: a.eyeSpanRatio,
+        nearEye: a.nearEye, earL: a.earL, earR: a.earR, earAvg: a.earAvg,
+        pitchDeg: a.pitchDeg, pitchDown: a.pitchDown, face: a.face
+      };
+    },
+    resetFace: function () {
+      ai.side = false; ai.pose = null; ai.yawRatio = null; ai.yawRaw = null; ai.eyeAsym = null; ai.eyeSpanRatio = null;
+      ai.eyeSpanL = null; ai.eyeSpanR = null; ai.nearEye = null; ai.nearBlend = null; ai.nearEar = null; ai.baseR = 0.5;
+      ai.rollDeg = null; ai.rollMirrored = false; ai.tilted = false;
+      ai.lookDownL = 0; ai.lookDownR = 0; ai.lookDownAvg = 0; ai.lookDownNow = 0; ai.reading = false;
+      ai.blinkDown = false; ai.blinkReason = ''; ai.blink = 0; ai.blinkL = 0; ai.blinkR = 0; ai.blinkMax = 0;
+      ai.earL = null; ai.earR = null; ai.earAvg = null; ai.pitchDeg = null; ai.pitchDown = false;
+      return true;
+    },
     light: function () { return { state: ai.light, label: ai.lightLabel, mean: ai.meanLuma, face: ai.faceLuma }; },
     diag: function () {
       var d = diagInfo();
@@ -4029,6 +4214,7 @@ img{max-width:100%}
         side: ai.side, pose: ai.pose, yawRatio: ai.yawRatio, yawRaw: ai.yawRaw, yawDeg: deg != null ? (ai.yawRatio >= 0 ? 1 : -1) * deg : null,
         eyeAsym: ai.eyeAsym, eyeSpanRatio: ai.eyeSpanRatio, eyeSpanL: ai.eyeSpanL, eyeSpanR: ai.eyeSpanR,
         nearEye: ai.nearEye, nearBlend: ai.nearBlend, nearEar: ai.nearEar,
+        rollDeg: ai.rollDeg, rollMirrored: ai.rollMirrored, tilted: ai.tilted, reading: ai.reading, lookDownNow: ai.lookDownNow,
         meanLuma: ai.meanLuma, faceLuma: ai.faceLuma, light: ai.light, lightLabel: ai.lightLabel
       };
     },
@@ -4040,6 +4226,8 @@ img{max-width:100%}
         pitchDeg: ai.pitchDeg, pitchDown: ai.pitchDown, blinkDown: ai.blinkDown,
         side: ai.side, pose: ai.pose, yawRatio: ai.yawRatio, eyeAsym: ai.eyeAsym, eyeSpanRatio: ai.eyeSpanRatio,
         nearEye: ai.nearEye, nearBlend: ai.nearBlend, nearEar: ai.nearEar,
+        rollDeg: ai.rollDeg, rollMirrored: ai.rollMirrored, tilted: ai.tilted,
+        lookDownL: ai.lookDownL, lookDownR: ai.lookDownR, lookDownAvg: ai.lookDownAvg, lookDownNow: ai.lookDownNow, reading: ai.reading,
         meanLuma: ai.meanLuma, faceLuma: ai.faceLuma, light: ai.light, lightLabel: ai.lightLabel,
         diagText: ai.diagText, diagTone: ai.diagTone,
         faceReady: !!ai.faceLm, faceLoading: ai.faceLoading, faceError: ai.faceError ? (ai.faceError.message || 'error') : null,
