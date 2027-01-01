@@ -152,6 +152,15 @@ img{max-width:100%}
   -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.1);font-size:11px;font-weight:700;color:var(--text)}
 .cam-pill i{width:6px;height:6px;border-radius:50%;background:var(--c,#6B7280);flex:none}
 .cam-pill.live i{background:var(--study);animation:pulse-dot 1.4s infinite}
+.cam-diag{position:absolute;left:10px;top:44px;display:inline-flex;align-items:center;gap:6px;max-width:calc(100% - 20px);padding:5px 10px;border-radius:999px;background:rgba(10,12,16,.78);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.12);font-size:11px;font-weight:800;color:var(--diag,#F3F4F6);pointer-events:none}
+.cam-diag i{width:7px;height:7px;border-radius:50%;background:var(--diag,#6B7280);flex:none}
+.cam-diag span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cam-diag[data-tone="ok"]{--diag:#22C55E}
+.cam-diag[data-tone="side"]{--diag:#38BDF8}
+.cam-diag[data-tone="warn"]{--diag:#F59E0B}
+.cam-diag[data-tone="off"]{--diag:#94A3B8;color:#CBD5E1}
+.cam-tip{margin:10px 0 0;padding:8px 10px;border-radius:10px;background:#10141B;border:1px solid var(--border);font-size:11.5px;color:#D5D8DE;line-height:1.45}
 .cam-bottom{position:absolute;left:10px;right:10px;bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;pointer-events:none}
 .cam-now{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:rgba(10,12,16,.72);
   -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.1);font-size:11.5px;font-weight:800;color:var(--text)}
@@ -241,8 +250,42 @@ img{max-width:100%}
 
 /* ── Kakao button ── */
 .kakao-btn{width:100%;min-height:52px;margin-top:12px;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;
-  border-radius:14px;background:var(--surface);border:1px solid var(--border);font-size:13.5px;font-weight:700;color:var(--text)}
+  border-radius:14px;background:var(--surface);border:1px solid var(--border);font-size:13.5px;font-weight:700;color:var(--text);text-decoration:none;cursor:pointer}
 .kakao-btn span{font-size:11px;font-weight:700;color:#FDE68A;background:rgba(250,225,0,.12);border:1px solid rgba(250,225,0,.25);padding:2px 8px;border-radius:999px}
+.kakao-btn.is-linked{border-color:rgba(238,127,11,.45);background:var(--accent-tint)}
+.kakao-btn.is-linked span{color:#86EFAC;background:rgba(34,197,94,.12);border-color:rgba(34,197,94,.3)}
+
+/* ── v2.2 Store selector (지점별 카카오톡 비즈채널) ── */
+.store-bar{margin:10px 16px 0;display:flex;align-items:center;gap:10px;padding:8px 10px 8px 12px;border-radius:14px;background:var(--surface);border:1px solid var(--border)}
+.store-bar label{font-size:11.5px;font-weight:800;color:var(--text-dim);letter-spacing:.02em;white-space:nowrap;flex:none}
+.store-select-wrap{position:relative;flex:1;min-width:0}
+.store-select{width:100%;min-height:44px;-webkit-appearance:none;appearance:none;background:var(--surface-2);border:1px solid var(--border-strong);border-radius:12px;color:var(--text);font:inherit;font-size:13px;font-weight:700;padding:0 34px 0 12px;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+.store-select:focus-visible{outline:2px solid var(--accent-hover);outline-offset:2px}
+.store-select option{background:#1E2430;color:#F3F4F6}
+.store-select-wrap::after{content:'▾';position:absolute;right:12px;top:50%;transform:translateY(-50%);color:#FFB166;pointer-events:none;font-size:13px}
+.store-bar.is-empty .store-select{color:var(--text-muted)}
+.store-picks{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.store-pick{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;min-height:52px;padding:9px 12px;border-radius:12px;background:#10141B;border:1px solid var(--border);text-align:left}
+.store-pick strong{font-size:12.5px;font-weight:800;color:var(--text)}
+.store-pick span{font-size:11px;font-weight:600;color:var(--text-dim)}
+.store-pick.is-active{border-color:rgba(238,127,11,.55);background:var(--accent-tint)}
+.store-pick.is-active strong{color:#FFB166}
+.store-pick.is-active span{color:#E8B98A}
+.sheet-links{display:flex;gap:8px;margin-top:12px}
+.sheet-links .btn{flex:1;min-width:0;margin-top:0}
+.sheet .btn.btn-block.sheet-close{margin-top:8px}
+
+/* ── v2.2 QR links (지점별 QR 접속 링크) ── */
+.qr-details summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:44px;font-size:14px;font-weight:700;color:var(--text)}
+.qr-details summary::-webkit-details-marker{display:none}
+.qr-details summary::after{content:'＋';margin-left:auto;color:#FFB166;font-weight:800}
+.qr-details[open] summary::after{content:'－'}
+.qr-list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.qr-item{background:#10141B;border:1px solid var(--border);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:4px}
+.qr-item-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.qr-item strong{font-size:12.5px;font-weight:800;color:var(--text)}
+.qr-item code{font-size:10.5px;color:#FFB166;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-all;line-height:1.45}
+.qr-item .chip-btn{flex:none;min-height:44px;font-size:11.5px}
 
 /* ── Banner / toast ── */
 .banner{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top));width:min(428px,calc(100% - 24px));z-index:80;
@@ -354,7 +397,7 @@ img{max-width:100%}
 .sheet-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:90}
 .sheet{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:460px;z-index:95;background:#161A22;
   border-radius:22px 22px 0 0;border:1px solid var(--border-strong);border-bottom:0;padding:10px 18px calc(18px + env(safe-area-inset-bottom));
-  box-shadow:0 -20px 50px rgba(0,0,0,.55);animation:sheetUp .22s ease}
+  box-shadow:0 -20px 50px rgba(0,0,0,.55);animation:sheetUp .22s ease;max-height:92dvh;overflow-y:auto;-webkit-overflow-scrolling:touch}
 @keyframes sheetUp{from{transform:translate(-50%,24px);opacity:.6}to{transform:translate(-50%,0);opacity:1}}
 .sheet-handle{width:38px;height:4px;border-radius:4px;background:rgba(255,255,255,.18);margin:0 auto 12px}
 .sheet-head{display:flex;gap:10px;align-items:center}
@@ -390,6 +433,16 @@ img{max-width:100%}
   <div class="privacy-strip" role="note">
     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
     <span>영상은 이 기기 밖으로 절대 전송·저장되지 않습니다 <em>(온디바이스 AI 판정)</em></span>
+  </div>
+
+  <!-- v2.2 지점 선택 (지점별 카카오톡 비즈채널) -->
+  <div class="store-bar is-empty" id="storeBar">
+    <label for="storeSelect">🏢 내 지점</label>
+    <div class="store-select-wrap">
+      <select class="store-select" id="storeSelect" aria-label="문의할 지점 선택">
+        <option value="">지점 선택 안 함</option>
+      </select>
+    </div>
   </div>
 
   <main class="main">
@@ -450,6 +503,7 @@ img{max-width:100%}
             <span class="cam-pill" id="camStatePill"><i></i><span id="camStateText">카메라 꺼짐</span></span>
             <span class="cam-pill" id="camSensorPill" hidden></span>
           </div>
+          <div class="cam-diag" id="camDiagPill" data-tone="off" role="status" aria-live="polite" hidden><i></i><span id="camDiagText">—</span></div>
           <div class="cam-bottom">
             <span class="cam-now" id="camNowPill" hidden><i></i><span id="camNowText">공부 중</span></span>
             <span></span>
@@ -463,6 +517,7 @@ img{max-width:100%}
         <div class="cam-actions">
           <button class="btn btn-softaccent" id="btnCamToggle" type="button">📷 카메라 켜고 AI 판정 시작</button>
         </div>
+        <p class="cam-tip" id="camTip">💡 책상 좌·우 모서리에 비스듬히 두면 조명 역광을 피하고 얼굴·손이 잘 잡혀요.</p>
         <div class="cam-mode-block">
           <div class="mini-label">공부 스타일 모드</div>
           <div class="cam-mode-pills" id="camModePills" role="radiogroup" aria-label="공부 스타일 모드">
@@ -502,6 +557,8 @@ img{max-width:100%}
             <div class="sensor-item"><span>움직임</span><b id="sMotion">—</b></div>
             <div class="sensor-item"><span>눈 감김</span><b id="sBlink">—</b></div>
             <div class="sensor-item"><span>고개 각도</span><b id="sPitch">—</b></div>
+            <div class="sensor-item"><span>구도 (정면/측면)</span><b id="sPose">—</b></div>
+            <div class="sensor-item"><span>밝기 (평균/얼굴)</span><b id="sLight">—</b></div>
             <div class="sensor-item"><span>추론 속도 (FPS)</span><b id="sFps">—</b></div>
           </div>
           <div class="sensor-reason"><span>현재 판정 이유</span><b id="sReason">카메라 꺼짐</b></div>
@@ -541,7 +598,7 @@ img{max-width:100%}
         <p class="sim-note">카메라가 꺼져 있거나 AI를 못 불러왔을 때도 모든 흐름(기록 · 오탐 보정 · 결과지)을 그대로 테스트할 수 있어요. 누르면 공부 세션이 자동으로 시작돼요.</p>
       </section>
 
-      <button class="kakao-btn" id="btnKakao1" type="button">💬 매장 문의 · 카카오톡 비즈채널 <span>링크 연결 예정</span></button>
+      <a class="kakao-btn" id="btnKakao1" href="#" role="button" data-store-bound="false">💬 매장 문의 · 카카오톡 비즈채널 <span id="kkBadge1">지점 선택 필요</span></a>
     </section>
 
     <!-- ══════════ TAB 2 : 오늘 결과지 ══════════ -->
@@ -629,7 +686,7 @@ img{max-width:100%}
           <li><strong>영상 전송 0건</strong>카메라 영상은 기기 밖으로 나가지 않고, 서버에도 저장되지 않아요.</li>
           <li><strong>온디바이스 AI</strong>MediaPipe Face·Hand Landmarker와 움직임 비교가 폰 안에서만 얼굴 · 손 · 움직임을 판정해요. 화면 픽셀도 저장하지 않아요.</li>
           <li><strong>기록도 이 기기에만</strong>학습 기록은 이 브라우저(localStorage)에만 남아요. 로그인도, 계정도 없어요.</li>
-          <li><strong>무인 운영</strong>앱 안 관리자 채팅은 없어요. 매장 문의는 카카오톡 비즈채널로 연결될 예정이에요.</li>
+          <li><strong>무인 운영</strong>앱 안 관리자 채팅은 없어요. 매장 문의는 내 지점을 고르면 그 지점의 카카오톡 비즈채널 채팅방으로 바로 연결돼요.</li>
         </ul>
       </section>
 
@@ -637,7 +694,7 @@ img{max-width:100%}
         <div class="card-title">📱 사용 순서</div>
         <ol class="guide-steps">
           <li><b>과목 선택</b>오늘 공부할 과목을 고르고 <b>공부 시작</b>을 눌러요.</li>
-          <li><b>공부 스타일 선택</b>책상 필기 위주면 <b>자동 (45° 추천)</b>, 얼굴을 자주 가리면 <b>책상·손 전용</b>, 인강이면 <b>인강 모드</b>를 골라요.</li>
+          <li><b>공부 스타일 · 거치</b>책상 필기 위주면 <b>자동 (45° 추천)</b>, 얼굴을 자주 가리면 <b>책상·손 전용</b>, 인강이면 <b>인강 모드</b>를 골라요. 폰은 책상 좌·우 모서리에 비스듬히 두면 옆각 구도도 <b>가까운 눈 기준</b>으로 자동 전환돼요.</li>
           <li><b>카메라 켜기</b>브라우저가 카메라 권한을 묻으면 <b>허용</b>을 눌러요. (HTTPS 주소에서만 열려요)</li>
           <li><b>집중</b>다른 앱으로 넘어가면 자동으로 '폰 사용 / 앱 이탈'로 기록되고, 돌아오면 복귀 배너가 떠요.</li>
           <li><b>확인 알림</b>가만히 있거나 졸음 같은 자세가 이어지면 바로 기록하지 않고 <b>"집중 중이신가요?"</b> 카드를 먼저 띄워요. <b>공부 중이에요</b>를 누르면 기록 없이 그대로 이어가요.</li>
@@ -656,9 +713,18 @@ img{max-width:100%}
       </section>
 
       <section class="card guide-card">
-        <div class="card-title">💬 매장 문의</div>
-        <p class="hint-text">무인 운영 매장이라 앱 안에 관리자 채팅은 없어요. 문의는 카카오톡 비즈채널로 연결될 예정이에요.</p>
-        <button class="kakao-btn" id="btnKakao2" type="button">💬 카카오톡 비즈채널 <span>링크 연결 예정</span></button>
+        <div class="card-title">💬 매장 문의 <span class="tag-muted">카카오톡 비즈채널</span></div>
+        <p class="hint-text">무인 운영 매장이라 앱 안에 관리자 채팅은 없어요. 문의할 지점을 고르면 그 지점의 카카오톡 비즈채널 채팅방이 바로 열려요.</p>
+        <a class="kakao-btn" id="btnKakao2" href="#" role="button" data-store-bound="false">💬 카카오톡 비즈채널 <span id="kkBadge2">지점 선택 필요</span></a>
+        <button class="btn btn-soft btn-sm btn-block" id="btnStoreInfo" type="button" style="margin-top:8px">🏢 지점 정보 · 변경</button>
+      </section>
+
+      <section class="card">
+        <details class="qr-details" id="qrDetails">
+          <summary>📍 지점별 QR 접속 링크 <span class="tag-muted">점주용</span></summary>
+          <p class="hint-text">지점별 QR에 아래 주소를 넣으면 학생이 찍는 순간 그 지점이 자동 선택돼요. 고른 지점은 이 기기에 저장돼 다음 접속에도 유지됩니다.</p>
+          <div class="qr-list" id="qrList"></div>
+        </details>
       </section>
 
       <section class="card">
@@ -667,7 +733,7 @@ img{max-width:100%}
         <a class="btn btn-soft btn-sm btn-block" href="pickle://mini-app?id=865bd84f-7fd7-4f95-898f-3ec8eff00ace" style="margin-top:10px">앱에서 1단계 미니앱 열기</a>
       </section>
 
-      <p class="guide-foot">이루밍스터디카페 고양화정역점 · 이루밍 순공 캠 LIVE v2.0 (3중 판정)<br>GitHub Pages HTTPS · 영상 전송 0건 · 인생은 속도보다 방향</p>
+      <p class="guide-foot">이루밍스터디카페 · 이루밍 순공 캠 LIVE v2.2 (3중 판정 · 구도·조명 보강)<br>GitHub Pages HTTPS · 영상 전송 0건 · 인생은 속도보다 방향</p>
     </section>
   </main>
 
@@ -719,13 +785,19 @@ img{max-width:100%}
       <div class="sheet-ico" aria-hidden="true">💬</div>
       <div>
         <h3 id="sheetKakaoTitle">매장 문의 · 카카오톡 비즈채널</h3>
-        <p>카카오톡 비즈채널 링크 연결 예정</p>
+        <p id="sheetKakaoSub">지점을 먼저 선택해 주세요</p>
       </div>
     </div>
-    <p class="sheet-body">지금은 카카오톡 비즈채널 링크를 준비 중이에요. 링크가 준비되면 이 버튼으로 바로 연결돼요.</p>
-    <div class="sheet-info"><span>매장</span><b>이루밍스터디카페 고양화정역점</b></div>
+    <p class="sheet-body" id="sheetKakaoBody">QR 없이 접속하셨다면 문의할 지점을 아래에서 골라 주세요. 고른 지점의 카카오톡 채팅방으로만 연결돼요.</p>
+    <div class="store-picks" id="sheetStoreList" role="group" aria-label="문의할 지점 선택"></div>
+    <div class="sheet-info"><span>매장</span><b id="sheetStoreName">선택 안 함</b></div>
+    <div class="sheet-info"><span>검색용 아이디</span><b id="sheetStoreId">—</b></div>
     <div class="sheet-info"><span>운영</span><b>무인 운영 · 앱 내 관리자 채팅 없음</b></div>
-    <button class="btn btn-primary btn-block" id="btnSheetClose" type="button">확인</button>
+    <div class="sheet-links" id="sheetStoreLinks" hidden>
+      <a class="btn btn-primary btn-sm" id="btnKakaoOpen" href="#" target="_blank" rel="noopener">💬 채팅방 열기</a>
+      <a class="btn btn-soft btn-sm" id="btnKakaoChannel" href="#" target="_blank" rel="noopener">채널 홈</a>
+    </div>
+    <button class="btn btn-soft btn-block sheet-close" id="btnSheetClose" type="button">닫기</button>
   </div>
 
 </div>
@@ -797,6 +869,50 @@ img{max-width:100%}
   };
   var LOGO_SRC = 'assets/logo-on-dark-amber.png';
 
+  /* ══════════════════════════════════════════════════════════════
+     v2.2 · 지점별 카카오톡 비즈채널 — 사용자 지시로 등록한 아래 3개 지점만 넣는다.
+     (그 밖의 지점은 아직 등록하지 않는다 — 이 목록에 추가하지 말 것)
+     ══════════════════════════════════════════════════════════════ */
+  var STORES = {
+    hwajeong: {
+      key: 'hwajeong', short: '고양화정역점',
+      name: '이루밍스터디카페 고양화정역점',
+      chat: 'https://pf.kakao.com/_UwxjzX/chat',
+      channel: 'https://pf.kakao.com/_UwxjzX',
+      id: '@이루밍스터디카페_고양화정역점'
+    },
+    hogupo: {
+      key: 'hogupo', short: '인천호구포역점',
+      name: '이루밍스터디카페 인천호구포역점',
+      chat: 'https://pf.kakao.com/_KTJXX/chat',
+      channel: 'https://pf.kakao.com/_KTJXX',
+      id: '@이루밍스터디카페_인천호구포역'
+    },
+    yonghyeon: {
+      key: 'yonghyeon', short: '인천용현점',
+      name: '이루밍스터디카페 워크라운지 인천용현점',
+      chat: 'https://pf.kakao.com/_BahNX/chat',
+      channel: 'https://pf.kakao.com/_BahNX',
+      id: '@이루밍스터디라운지_인천용현점'
+    }
+  };
+  var STORE_ORDER = ['hwajeong', 'hogupo', 'yonghyeon'];
+
+  /* v2.2 · 구도(정면↔측면) 판정 기준
+     yawRatio = (코끝 x − 양 볼 중앙 x) ÷ 볼 너비 절반  (정면 0, 옆으로 갈수록 커짐)
+     eyeAsym  = 코끝~좌/우 눈 외측 '수평' 거리 비(작은/큰)  (정면 1, 20°≈0.60, 30°≈0.43)
+     eyeSpan  = 좌/우 눈 너비 비(작은/큰)  (먼 쪽 눈이 가려지면 작아짐)
+     히스테리시스: 측면 진입은 side 기준, 정면 복귀는 relax 기준을 모두 만족할 때만 */
+  var YAW = {
+    ratio: 0.30, eyeAsym: 0.60, eyeSpan: 0.62,
+    relaxRatio: 0.22, relaxEyeAsym: 0.68, relaxEyeSpan: 0.72,
+    ratioToTan: 0.467,   /* 코끝 돌출 약 3.5cm ÷ 볼 너비 절반 약 7.5cm — 각도 표시용 계수 */
+    blend: 0.42, ear: 0.21,   /* 측면 모드: 가까운 눈 1개 기준 (v2.1 FRONT 임계값과 동일) */
+    smooth: 0.55
+  };
+  /* v2.2 · 조명/밝기 진단 기준 (0–255 luma, 64×48 축소 프레임) */
+  var LIGHT = { dark: 45, bright: 225, faceDark: 62, faceBright: 235, backlightFactor: 0.62 };
+
   function $(sel, root) { return (root || document).querySelector(sel); }
   function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
   function pad2(n) { return n < 10 ? '0' + n : '' + n; }
@@ -836,7 +952,7 @@ img{max-width:100%}
      STATE
      ══════════════════════════════════════════════════════════════ */
   function defaultSettings() {
-    return { mode: 'test', camMode: 'auto', focusLock: true, wakeLock: true, showSensor: true, preview: 'show' };
+    return { mode: 'test', camMode: 'auto', focusLock: true, wakeLock: true, showSensor: true, preview: 'show', store: '' };
   }
   function defaultState(day) {
     return {
@@ -869,6 +985,7 @@ img{max-width:100%}
       var p = JSON.parse(raw);
       if (!p || typeof p !== 'object') return def;
       var mergedSettings = Object.assign(defaultSettings(), p.settings || {});
+      mergedSettings.store = normalizeStoreKey(mergedSettings.store);
       if (p.day !== today) {
         var fresh = defaultState(today);
         fresh.settings = mergedSettings;
@@ -1198,6 +1315,11 @@ img{max-width:100%}
     face: false, blink: 0, blinkL: 0, blinkR: 0, blinkMax: 0,
     earL: null, earR: null, earAvg: null, blinkReason: '',
     ratio: null, pitchDeg: null, pitchDown: false, blinkDown: false,
+    /* v2.2 구도(FRONT/SIDE) · 가까운 눈 · 조명 진단 */
+    side: false, pose: null, yawRatio: null, yawRaw: null, eyeAsym: null, eyeSpanRatio: null,
+    eyeSpanL: null, eyeSpanR: null, nearEye: null, nearBlend: null, nearEar: null,
+    meanLuma: null, faceLuma: null, faceBox: null, lumaCur: null,
+    light: 'ok', lightLabel: '', diagText: '', diagTone: '',
     baseR: 0.5,
     handCount: 0, handPresent: false,
     motionScore: 0, motionRaw: 0, motionActive: false, motionInit: false,
@@ -1211,6 +1333,15 @@ img{max-width:100%}
   };
   var aiDriving = false;
   var manualOverride = false;
+  var lastDiag = { text: '', tone: '', at: 0 };
+
+  function resetPoseLight() {
+    ai.side = false; ai.pose = null; ai.yawRatio = null; ai.yawRaw = null; ai.eyeAsym = null; ai.eyeSpanRatio = null;
+    ai.eyeSpanL = null; ai.eyeSpanR = null; ai.nearEye = null; ai.nearBlend = null; ai.nearEar = null;
+    ai.meanLuma = null; ai.faceLuma = null; ai.faceBox = null; ai.lumaCur = null;
+    ai.light = 'ok'; ai.lightLabel = ''; ai.diagText = ''; ai.diagTone = '';
+    lastDiag = { text: '', tone: '', at: 0 };
+  }
 
   function camModeDef() { return CAM_MODES[S.settings.camMode] || CAM_MODES.auto; }
   function thresholds() {
@@ -1456,6 +1587,7 @@ img{max-width:100%}
     ai.soft = null; ai.confirmGraceUntil = 0; ai.fast = false;
     ai.fps = 0; ai.frameCount = 0; ai.fpsWinStart = 0; ai.lastVideoTime = -1; ai.stall = 0;
     ai.reason = '판정 준비 중…';
+    resetPoseLight();
     aiDriving = true;
     manualOverride = false;
     startInferenceLoop();
@@ -1483,6 +1615,7 @@ img{max-width:100%}
     ai.fps = 0; ai.drowsySince = null; ai.awaySince = null; ai.stillSince = null;
     ai.soft = null; ai.fast = false; ai.confirmGraceUntil = 0;
     ai.reason = ai.error ? '카메라 오류' : '카메라 꺼짐';
+    resetPoseLight();
     aiDriving = false;
     manualOverride = false;
     renderCamState();
@@ -1551,7 +1684,9 @@ img{max-width:100%}
     }
 
     if (cm.face && ai.faceLm) processFaceResult(fres);
-    else { ai.face = false; ai.blink = 0; ai.blinkL = 0; ai.blinkR = 0; ai.blinkMax = 0; ai.earL = null; ai.earR = null; ai.earAvg = null; ai.blinkReason = ''; ai.ratio = null; ai.pitchDeg = null; ai.pitchDown = false; ai.blinkDown = false; }
+    else { ai.face = false; ai.blink = 0; ai.blinkL = 0; ai.blinkR = 0; ai.blinkMax = 0; ai.earL = null; ai.earR = null; ai.earAvg = null; ai.blinkReason = ''; ai.ratio = null; ai.pitchDeg = null; ai.pitchDown = false; ai.blinkDown = false; ai.pose = null; ai.side = false; ai.yawRatio = null; ai.eyeAsym = null; ai.eyeSpanRatio = null; ai.nearEye = null; ai.nearBlend = null; ai.nearEar = null; ai.faceBox = null; }
+    faceLumaFromBox();
+    computeLight();
 
     if (cm.hand && ai.handLm) {
       var hc = (hres && hres.landmarks) ? hres.landmarks.length : 0;
@@ -1578,12 +1713,15 @@ img{max-width:100%}
     var n = W_MOTION * H_MOTION;
     if (!ai.motionLuma) { ai.motionLuma = new Float32Array(n); ai.motionPrevLuma = null; }
     var cur = ai.motionLuma, prev = ai.motionPrevLuma;
-    var sum = 0;
+    var sum = 0, lumaSum = 0;
     for (var i = 0, p = 0; i < n; i++, p += 4) {
       var y = data[p] * 0.299 + data[p + 1] * 0.587 + data[p + 2] * 0.114;
       cur[i] = y;
+      lumaSum += y;
       if (prev) sum += Math.abs(y - prev[i]);
     }
+    ai.meanLuma = lumaSum / n;   /* v2.2 조명 진단용 평균 휘도(0–255) */
+    ai.lumaCur = cur;
     var raw = prev ? sum / n : 0;
     ai.motionPrevLuma = cur;
     ai.motionLuma = prev || new Float32Array(n);
@@ -1627,11 +1765,39 @@ img{max-width:100%}
     return isFinite(r) ? r : null;
   }
 
+  /* v2.2 · 수평 회전(yaw) 근사 — 순수 함수. 랜드마크 배열만으로 계산한다.
+     - yaw: 코끝이 양 볼(234·454) 중앙에서 벗어난 정도 ÷ 볼 너비 절반 (정면 0)
+     - eyeAsym: 코끝~좌/우 눈 외측(33·263) '수평' 거리 비(작은/큰) (정면 1)
+     - spanRatio: 좌/우 눈 너비 비(작은/큰) — 먼 쪽 눈이 가려지면 작아진다 */
+  function yawGeometry(lm) {
+    var out = { yaw: null, eyeAsym: null, spanL: null, spanR: null, spanRatio: null };
+    if (!lm || lm.length <= 454) return out;
+    var cheekL = lm[234], cheekR = lm[454], nose = lm[1], eyeLo = lm[33], eyeHi = lm[263], inLo = lm[133], inHi = lm[362];
+    if (!cheekL || !cheekR || !nose || !eyeLo || !eyeHi || !inLo || !inHi) return out;
+    var midX = (cheekL.x + cheekR.x) / 2;
+    var halfW = Math.abs(cheekR.x - cheekL.x) / 2;
+    if (halfW > 0.01) {
+      var r = (nose.x - midX) / halfW;
+      if (isFinite(r)) out.yaw = clamp(r, -1.5, 1.5);
+    }
+    var dxL = Math.abs(nose.x - eyeLo.x), dxR = Math.abs(nose.x - eyeHi.x);
+    var dxMax = Math.max(dxL, dxR);
+    if (dxMax > 0.004) out.eyeAsym = Math.min(dxL, dxR) / dxMax;
+    out.spanL = lmDist(eyeLo, inLo);
+    out.spanR = lmDist(eyeHi, inHi);
+    if (out.spanL != null && out.spanR != null && Math.max(out.spanL, out.spanR) > 0.003) {
+      out.spanRatio = Math.min(out.spanL, out.spanR) / Math.max(out.spanL, out.spanR);
+    }
+    return out;
+  }
+
   function processFaceResult(res) {
     var hasFace = !!(res && res.faceLandmarks && res.faceLandmarks.length > 0);
     ai.face = hasFace;
     var blink = 0, blinkMax = 0, blinkAvg = 0, ratio = null, deg = null, pitchDown = false, blinkDown = false;
     var bl = 0, br = 0, earL = null, earR = null, avgEar = null, minEar = null, blinkReason = '';
+    var yawRaw = null, eyeAsym = null, spanL = null, spanR = null, spanRatio = null;
+    var nearEye = null, nearBlend = null, nearEar = null, side = false, pose = null, faceBox = null;
     if (hasFace) {
       var lm = res.faceLandmarks[0];
       var cats = (res.faceBlendshapes && res.faceBlendshapes[0]) ? res.faceBlendshapes[0].categories : null;
@@ -1649,12 +1815,40 @@ img{max-width:100%}
       earL = eyeEar(lm, 159, 145, 33, 133);
       earR = eyeEar(lm, 386, 374, 362, 263);
       if (earL != null && earR != null) { avgEar = (earL + earR) / 2; minEar = Math.min(earL, earR); }
-      var blendClosed = (blinkMax >= 0.42) || (blinkAvg >= 0.38);
-      var earClosed = (earL != null && earR != null) && (avgEar < 0.21 || minEar < 0.19);
-      blinkDown = blendClosed || earClosed;
-      blinkReason = (blendClosed && earClosed) ? 'both' : (blendClosed ? 'blend' : (earClosed ? 'ear' : ''));
-      /* 표시용 눈 감김 값: 평균과 최대값(0.92배로 눌러 과장 방지) 중 큰 쪽 — 한쪽 눈만 감겨도 미터가 반응 */
-      blink = Math.max(blinkAvg, blinkMax * 0.92);
+
+      /* ── v2.2: 구도 판정(정면 FRONT ↔ 측면·모서리 SIDE) — 책상 좌·우 모서리 거치 대응 ── */
+      var geo = yawGeometry(lm);
+      yawRaw = geo.yaw; eyeAsym = geo.eyeAsym; spanL = geo.spanL; spanR = geo.spanR; spanRatio = geo.spanRatio;
+      if (yawRaw != null) ai.yawRatio = ai.yawRatio == null ? yawRaw : ai.yawRatio * YAW.smooth + yawRaw * (1 - YAW.smooth);
+      if (eyeAsym != null) ai.eyeAsym = ai.eyeAsym == null ? eyeAsym : ai.eyeAsym * YAW.smooth + eyeAsym * (1 - YAW.smooth);
+      if (spanRatio != null) ai.eyeSpanRatio = ai.eyeSpanRatio == null ? spanRatio : ai.eyeSpanRatio * YAW.smooth + spanRatio * (1 - YAW.smooth);
+      var yS = ai.yawRatio, eS = ai.eyeAsym, sS = ai.eyeSpanRatio;
+      var sideEnter = (yS != null && Math.abs(yS) >= YAW.ratio) || (eS != null && eS <= YAW.eyeAsym) || (sS != null && sS <= YAW.eyeSpan);
+      var frontClear = (yS == null || Math.abs(yS) < YAW.relaxRatio) && (eS == null || eS > YAW.relaxEyeAsym) && (sS == null || sS > YAW.relaxEyeSpan);
+      if (!ai.side) { if (sideEnter) ai.side = true; }
+      else if (frontClear) ai.side = false;
+      side = ai.side;
+      pose = side ? 'SIDE' : 'FRONT';
+
+      if (side) {
+        /* 측면/모서리 모드: 먼 쪽 눈은 원근·가림으로 찌그러져 오탐이 나므로
+           카메라 쪽 '가까운 눈' 1개만 기준으로 본다 (코끝이 쏠린 반대쪽이 가까운 눈) */
+        nearEye = (yS != null && Math.abs(yS) > 1e-4) ? (yS > 0 ? 'L' : 'R') : ((spanL != null && spanR != null && spanL >= spanR) ? 'L' : 'R');
+        nearBlend = nearEye === 'L' ? bl : br;
+        nearEar = nearEye === 'L' ? earL : earR;
+        var sideBlend = nearBlend >= YAW.blend;
+        var sideEar = nearEar != null && nearEar < YAW.ear;
+        blinkDown = sideBlend || sideEar;
+        blinkReason = blinkDown ? ((sideBlend && sideEar) ? 'side-both' : (sideBlend ? 'side-blend' : 'side-ear')) : '';
+        blink = nearBlend;   /* 미터·표시용: 가까운 눈 점수 */
+      } else {
+        var blendClosed = (blinkMax >= 0.42) || (blinkAvg >= 0.38);
+        var earClosed = (earL != null && earR != null) && (avgEar < 0.21 || minEar < 0.19);
+        blinkDown = blendClosed || earClosed;
+        blinkReason = blinkDown ? ((blendClosed && earClosed) ? 'both' : (blendClosed ? 'blend' : 'ear')) : '';
+        /* 표시용 눈 감김 값: 평균과 최대값(0.92배로 눌러 과장 방지) 중 큰 쪽 — 한쪽 눈만 감겨도 미터가 반응 */
+        blink = Math.max(blinkAvg, blinkMax * 0.92);
+      }
       ratio = pitchRatioFromLandmarks(lm);
       if (ratio != null) {
         if (!ai.baseR) ai.baseR = 0.5;
@@ -1665,17 +1859,95 @@ img{max-width:100%}
         deg = Math.atan((ratio - ai.baseR) / 0.175) * 180 / Math.PI;
         pitchDown = deg > 25;
       }
+      /* 얼굴 영역 바운딩 박스 — 조명 진단용(다음 프레임의 64×48 휘도로 얼굴 밝기를 잼) */
+      var bx0 = 1, by0 = 1, bx1 = 0, by1 = 0;
+      for (var k = 0; k < lm.length; k++) {
+        var p = lm[k];
+        if (!p) continue;
+        if (p.x < bx0) bx0 = p.x; if (p.x > bx1) bx1 = p.x;
+        if (p.y < by0) by0 = p.y; if (p.y > by1) by1 = p.y;
+      }
+      if (bx1 > bx0 && by1 > by0) {
+        var fw = bx1 - bx0, fh = by1 - by0;
+        faceBox = { x0: clamp(bx0 - fw * 0.06, 0, 1), y0: clamp(by0 - fh * 0.06, 0, 1), x1: clamp(bx1 + fw * 0.06, 0, 1), y1: clamp(by1 + fh * 0.06, 0, 1) };
+      }
+    } else {
+      ai.yawRatio = null; ai.eyeAsym = null; ai.eyeSpanRatio = null;
     }
     ai.blinkL = bl; ai.blinkR = br;
     ai.blink = blink;
     ai.blinkMax = blinkMax;
     ai.earL = earL; ai.earR = earR; ai.earAvg = avgEar;
     ai.blinkReason = blinkReason;
+    ai.pose = pose;
+    ai.side = side;
+    ai.yawRaw = yawRaw;
+    ai.eyeSpanL = spanL; ai.eyeSpanR = spanR;
+    ai.nearEye = nearEye; ai.nearBlend = nearBlend; ai.nearEar = nearEar;
+    ai.faceBox = faceBox;
     ai.ratio = ratio;
     ai.pitchDeg = deg;
     ai.pitchDown = pitchDown;
     ai.blinkDown = blinkDown;
   }
+
+  /* v2.2 · 조명 진단: 얼굴 박스(64×48 격자) 평균 휘도와 전체 평균으로 어두움·역광·과다를 구분 */
+  function faceLumaFromBox() {
+    if (!ai.lumaCur || !ai.faceBox) { ai.faceLuma = null; return; }
+    var x0 = clamp(Math.floor(ai.faceBox.x0 * W_MOTION), 0, W_MOTION - 1);
+    var x1 = clamp(Math.ceil(ai.faceBox.x1 * W_MOTION), x0 + 1, W_MOTION);
+    var y0 = clamp(Math.floor(ai.faceBox.y0 * H_MOTION), 0, H_MOTION - 1);
+    var y1 = clamp(Math.ceil(ai.faceBox.y1 * H_MOTION), y0 + 1, H_MOTION);
+    var s = 0, c = 0;
+    for (var yy = y0; yy < y1; yy++) {
+      for (var xx = x0; xx < x1; xx++) { s += ai.lumaCur[yy * W_MOTION + xx]; c++; }
+    }
+    ai.faceLuma = c ? s / c : null;
+  }
+  function computeLight() {
+    var mean = ai.meanLuma, state = 'ok', label = '';
+    if (mean != null && isFinite(mean)) {
+      if (mean < LIGHT.dark) { state = 'dark'; label = '조명 어두움'; }
+      else if (mean > LIGHT.bright || (ai.faceLuma != null && ai.faceLuma > LIGHT.faceBright)) { state = 'over'; label = '조명 너무 밝음'; }
+      else if (ai.faceLuma != null && ai.faceLuma < LIGHT.faceDark && ai.faceLuma < mean * LIGHT.backlightFactor) { state = 'backlight'; label = '역광 주의'; }
+    }
+    ai.light = state; ai.lightLabel = label;
+    return { state: state, label: label, mean: mean, face: ai.faceLuma };
+  }
+
+  /* v2.2 · 실시간 진단 배지 문구 — 구도(정면/측면/미감지) + 조명 경고 */
+  function diagInfo() {
+    if (!ai.active) return { text: '', tone: 'off' };
+    var cm = camModeDef();
+    var lightWarn = !!(ai.light && ai.light !== 'ok');
+    if (!cm.face) return { text: '책상·손 전용 모드' + (lightWarn ? ' · ' + ai.lightLabel : ''), tone: lightWarn ? 'warn' : 'off' };
+    if (!ai.face) return { text: '얼굴 미감지' + (lightWarn ? ' · ' + ai.lightLabel : ''), tone: 'warn' };
+    var text = ai.side ? '측면 모드(가까운 눈)' : '정면 OK';
+    var tone = ai.side ? 'side' : 'ok';
+    if (lightWarn) { text += ' · ' + ai.lightLabel; tone = 'warn'; }
+    return { text: text, tone: tone };
+  }
+  function renderDiagBadge() {
+    var el = $('#camDiagPill');
+    if (!el) return;
+    if (!ai.active) {
+      if (!el.hidden) el.hidden = true;
+      lastDiag = { text: '', tone: '', at: 0 };
+      ai.diagText = ''; ai.diagTone = '';
+      return;
+    }
+    var d = diagInfo();
+    var now = Date.now();
+    /* 문구가 바뀌면 즉시, 그대로면 1초에 한 번만 갱신 (실시간 1초 진단 배지) */
+    if (!el.hidden && d.text === lastDiag.text && d.tone === lastDiag.tone && now - lastDiag.at < 1000) return;
+    lastDiag = { text: d.text, tone: d.tone, at: now };
+    ai.diagText = d.text; ai.diagTone = d.tone;
+    el.hidden = false;
+    el.setAttribute('data-tone', d.tone);
+    var tx = $('#camDiagText');
+    if (tx) tx.textContent = d.text;
+  }
+
 
   /* ── 3중 OR 존재 판정 + 부드러운 확인(Soft Check) → 기록 ── */
   function sensorFlags() {
@@ -2039,6 +2311,7 @@ img{max-width:100%}
       var handTxt = !cm.hand ? '손 –' : (ai.handLm ? (ai.handCount > 0 ? '손 ' + ai.handCount + '개' : '손 ✗') : '손 …');
       sp.textContent = faceTxt + ' · ' + handTxt + ' · 움직임 ' + ai.motionScore + '%';
     } else sp.hidden = true;
+    renderDiagBadge();
   }
 
   function renderCamMode() {
@@ -2069,7 +2342,7 @@ img{max-width:100%}
   function renderSensor() {
     var panel = $('#sensorPanel');
     panel.hidden = !S.settings.showSensor;
-    if (!S.settings.showSensor) return;
+    if (!S.settings.showSensor) { renderCamOverlay(); return; }
     var th = thresholds();
     var cm = camModeDef();
     var stEl = $('#sensorState');
@@ -2078,7 +2351,7 @@ img{max-width:100%}
     var faceEl = $('#sFace');
     if (!ai.active) {
       stEl.textContent = ai.loading ? 'AI 준비 중…' : (ai.error ? '카메라 오류' : '카메라 꺼짐');
-      ['#sFace', '#sHand', '#sMotion', '#sBlink', '#sPitch', '#sFps'].forEach(function (sel) {
+      ['#sFace', '#sHand', '#sMotion', '#sBlink', '#sPitch', '#sPose', '#sLight', '#sFps'].forEach(function (sel) {
         var el = $(sel); if (el) { el.textContent = '—'; el.className = ''; }
       });
       $('#sReason').textContent = ai.loading ? 'AI 준비 중…' : (ai.error ? '카메라 오류' : '카메라 꺼짐');
@@ -2094,6 +2367,7 @@ img{max-width:100%}
       $('#candDrowsyRow').classList.remove('is-hot');
       $('#candAwayRow').classList.remove('is-hot');
       $('#sensorNote').textContent = '카메라를 켜면 여기서 AI가 내 얼굴·손·움직임을 어떻게 읽는지 실시간으로 볼 수 있어요.';
+      renderCamOverlay();
       return;
     }
 
@@ -2135,7 +2409,8 @@ img{max-width:100%}
     var blinkPct = Math.round(ai.blink * 100);
     var lPct = Math.round((ai.blinkL || 0) * 100), rPct = Math.round((ai.blinkR || 0) * 100);
     var blinkTxt = blinkPct + '% (L' + lPct + '/R' + rPct + ')';
-    if (ai.blinkReason === 'ear' || ai.blinkReason === 'both') blinkTxt += ' · EAR';
+    if (ai.side) blinkTxt += ' · 측면 ' + (ai.nearEye === 'L' ? 'L' : 'R') + '눈';
+    else if (ai.blinkReason === 'ear' || ai.blinkReason === 'both') blinkTxt += ' · EAR';
     $('#sBlink').textContent = cm.face ? blinkTxt : '—';
     $('#sBlink').className = (cm.face && ai.blinkDown) ? 'warn' : '';
     $('#mBlink').style.width = clamp(ai.blink / 0.42 * 100, 0, 100) + '%';
@@ -2144,12 +2419,41 @@ img{max-width:100%}
     var earEl = $('#sEar');
     if (earEl) {
       if (cm.face && ai.face && ai.earAvg != null) {
-        earEl.textContent = 'EAR ' + ai.earAvg.toFixed(2) + ' (L ' + ai.earL.toFixed(2) + ' / R ' + ai.earR.toFixed(2) + ') · 닫힘 기준 < 0.21';
-        earEl.className = 'sensor-ear' + ((ai.blinkReason === 'ear' || ai.blinkReason === 'both') ? ' warn' : '');
+        if (ai.side) {
+          var nEar = ai.nearEye === 'L' ? ai.earL : ai.earR;
+          earEl.textContent = '측면 ' + (ai.nearEye === 'L' ? 'L' : 'R') + '눈 EAR ' + (nEar != null ? nEar.toFixed(2) : '—') + ' (L ' + ai.earL.toFixed(2) + ' / R ' + ai.earR.toFixed(2) + ') · 닫힘 기준 < 0.21';
+          earEl.className = 'sensor-ear' + (ai.blinkDown ? ' warn' : '');
+        } else {
+          earEl.textContent = 'EAR ' + ai.earAvg.toFixed(2) + ' (L ' + ai.earL.toFixed(2) + ' / R ' + ai.earR.toFixed(2) + ') · 닫힘 기준 < 0.21';
+          earEl.className = 'sensor-ear' + ((ai.blinkReason === 'ear' || ai.blinkReason === 'both') ? ' warn' : '');
+        }
       } else {
         earEl.textContent = 'EAR —';
         earEl.className = 'sensor-ear';
       }
+    }
+
+    /* v2.2 구도(정면/측면) — 코끝 쏠림과 좌우 눈 비대칭으로 판정 */
+    var poseEl = $('#sPose');
+    if (!cm.face) { poseEl.textContent = '얼굴 미사용'; poseEl.className = ''; }
+    else if (!ai.faceLm) { poseEl.textContent = '불러오는 중…'; poseEl.className = ''; }
+    else if (!ai.face) { poseEl.textContent = '얼굴 미감지'; poseEl.className = 'no'; }
+    else {
+      var degYaw = null;
+      if (ai.yawRatio != null) degYaw = Math.atan(Math.abs(ai.yawRatio) / YAW.ratioToTan) * 180 / Math.PI;
+      var degTxt = degYaw != null ? (ai.yawRatio >= 0 ? '+' : '-') + Math.round(degYaw) + '°' : '—';
+      poseEl.textContent = (ai.side ? '측면 · ' : '정면 · ') + degTxt;
+      poseEl.className = ai.side ? 'warn' : 'ok';
+    }
+
+    /* v2.2 밝기(평균/얼굴) — 어두움·역광·과다 */
+    var lightEl = $('#sLight');
+    if (ai.meanLuma == null) { lightEl.textContent = '—'; lightEl.className = ''; }
+    else {
+      var mL = Math.round(ai.meanLuma);
+      var fL = ai.faceLuma != null ? ' · 얼굴 ' + Math.round(ai.faceLuma) : '';
+      lightEl.textContent = mL + fL + ' · ' + (ai.light === 'ok' ? 'OK' : ai.lightLabel);
+      lightEl.className = ai.light === 'ok' ? 'ok' : 'warn';
     }
 
     if (ai.pitchDeg == null) {
@@ -2731,13 +3035,128 @@ img{max-width:100%}
     try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch (e) { window.scrollTo(0, 0); }
   }
 
+  /* ══════════════════════════════════════════════════════════════
+     v2.2 지점별 카카오톡 비즈채널 — 선택 · 저장 · 시트 · QR 링크
+     기본값은 '미선택' — 선택 전에는 어떤 카톡방으로도 연결하지 않는다.
+     ══════════════════════════════════════════════════════════════ */
+  function normalizeStoreKey(raw) {
+    if (raw == null) return '';
+    var k = String(raw).trim().toLowerCase();
+    return Object.prototype.hasOwnProperty.call(STORES, k) ? k : '';
+  }
+  function storeFromQuery() {
+    var q = null;
+    try { q = new URLSearchParams(location.search); } catch (e) { q = null; }
+    if (!q) return '';
+    var k = normalizeStoreKey(q.get('store'));
+    if (!k) k = normalizeStoreKey(q.get('branch'));   /* branch 별칭 허용 */
+    return k;
+  }
+  function currentStore() {
+    return STORES[normalizeStoreKey(S.settings.store)] || null;
+  }
+  function storeLink(key) {
+    var base = location.origin + location.pathname.replace(/index\.html?$/i, '');
+    return base + '?store=' + key;
+  }
+  function renderStoreOptions() {
+    var sel = $('#storeSelect');
+    if (!sel) return;
+    var html = '<option value="">지점 선택 안 함</option>';
+    STORE_ORDER.forEach(function (k) { html += '<option value="' + k + '">' + STORES[k].name + '</option>'; });
+    sel.innerHTML = html;
+  }
+  function setStore(key, opts) {
+    var k = normalizeStoreKey(key);
+    if (S.settings.store === k) { renderStore(); renderStoreSheet(); return; }
+    S.settings.store = k;
+    save();
+    renderStore();
+    renderStoreSheet();
+    if (!opts || !opts.silent) toast(k ? STORES[k].short + ' 선택 · 카카오톡 채팅방 바로 연결' : '지점 선택을 해제했어요');
+  }
+  function kakaoLabel(store, idx) {
+    if (store) return '💬 ' + store.short + ' 카카오톡 상담';
+    return idx === 1 ? '💬 매장 문의 · 카카오톡 비즈채널' : '💬 카카오톡 비즈채널';
+  }
+  function renderStore() {
+    var st = currentStore();
+    var sel = $('#storeSelect');
+    if (sel) sel.value = st ? st.key : '';
+    var bar = $('#storeBar');
+    if (bar) bar.classList.toggle('is-empty', !st);
+    var href = st ? st.chat : '#';
+    [['#btnKakao1', 'kkBadge1', 1], ['#btnKakao2', 'kkBadge2', 2]].forEach(function (t) {
+      var el = $(t[0]);
+      if (!el) return;
+      el.setAttribute('href', href);
+      el.classList.toggle('is-linked', !!st);
+      el.setAttribute('data-store-bound', st ? 'true' : 'false');
+      el.innerHTML = kakaoLabel(st, t[2]) + ' <span id="' + t[1] + '">' + (st ? '바로 연결' : '지점 선택 필요') + '</span>';
+      if (st) { el.setAttribute('target', '_blank'); el.setAttribute('rel', 'noopener'); }
+      else { el.removeAttribute('target'); el.removeAttribute('rel'); }
+    });
+  }
+  function renderStoreSheet() {
+    var st = currentStore();
+    var list = $('#sheetStoreList');
+    if (list) {
+      list.innerHTML = STORE_ORDER.map(function (k) {
+        var s = STORES[k];
+        var on = !!(st && st.key === k);
+        return '<button type="button" class="store-pick' + (on ? ' is-active' : '') + '" data-store="' + k + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+          '<strong>' + s.name + '</strong><span>' + s.id + ' · 채팅방 연결</span></button>';
+      }).join('');
+    }
+    var nm = $('#sheetStoreName'); if (nm) nm.textContent = st ? st.name : '선택 안 함';
+    var idl = $('#sheetStoreId'); if (idl) idl.textContent = st ? st.id : '—';
+    var sub = $('#sheetKakaoSub'); if (sub) sub.textContent = st ? (st.id + ' · 채팅방 바로 연결') : '지점을 먼저 선택해 주세요';
+    var body = $('#sheetKakaoBody'); if (body) body.textContent = st
+      ? st.name + '의 카카오톡 비즈채널 채팅방으로 연결돼요. 아래 채팅방 열기를 누르면 새 창에서 열려요.'
+      : 'QR 없이 접속하셨다면 문의할 지점을 아래에서 골라 주세요. 고른 지점의 카카오톡 채팅방으로만 연결돼요.';
+    var links = $('#sheetStoreLinks'); if (links) links.hidden = !st;
+    var open = $('#btnKakaoOpen'), ch = $('#btnKakaoChannel');
+    if (open) open.setAttribute('href', st ? st.chat : '#');
+    if (ch) ch.setAttribute('href', st ? st.channel : '#');
+  }
+  function renderQrList() {
+    var box = $('#qrList');
+    if (!box) return;
+    box.innerHTML = STORE_ORDER.map(function (k) {
+      var s = STORES[k];
+      return '<div class="qr-item"><div class="qr-item-top"><strong>' + s.name + '</strong>' +
+        '<button type="button" class="chip-btn" data-copy-store="' + k + '">링크 복사</button></div>' +
+        '<code>' + storeLink(k) + '</code></div>';
+    }).join('');
+  }
+  function copyStoreLink(key) {
+    var k = normalizeStoreKey(key);
+    if (!k) return;
+    var txt = storeLink(k);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(function () { toast('지점 링크를 복사했어요'); }, function () { toast('복사가 막혔어요 · 주소를 길게 눌러 복사해 주세요'); });
+    } else toast('주소를 길게 눌러 복사해 주세요');
+  }
+
   function openKakaoSheet() {
+    renderStoreSheet();
     $('#sheetBackdrop').hidden = false;
     $('#sheetKakao').hidden = false;
+    if (!currentStore()) {
+      var first = $('#sheetStoreList .store-pick');
+      if (first) { try { first.focus({ preventScroll: true }); } catch (e) { try { first.focus(); } catch (e2) {} } }
+    }
   }
   function closeSheets() {
     $('#sheetBackdrop').hidden = true;
     $('#sheetKakao').hidden = true;
+  }
+  /* 카카오톡 버튼: 지점이 선택돼 있으면 그 지점 /chat 으로 새 창 연결(앵커 기본 동작),
+     미선택이면 절대 이동하지 않고 지점 선택 시트를 연다. */
+  function onKakaoBtnClick(e) {
+    var st = currentStore();
+    if (!st) { e.preventDefault(); openKakaoSheet(); return; }
+    toast(st.short + ' 카카오톡 채팅방을 새 창에서 열어요');
   }
 
   function setSwitch(el, on) { el.setAttribute('aria-checked', on ? 'true' : 'false'); }
@@ -2821,9 +3240,27 @@ img{max-width:100%}
       renderSensor();
       toast('AI 자동 판정으로 돌아왔어요');
     });
-    // kakao
-    $('#btnKakao1').addEventListener('click', openKakaoSheet);
-    $('#btnKakao2').addEventListener('click', openKakaoSheet);
+    // kakao · 지점 선택 (v2.2)
+    $('#btnKakao1').addEventListener('click', onKakaoBtnClick);
+    $('#btnKakao2').addEventListener('click', onKakaoBtnClick);
+    $('#btnStoreInfo').addEventListener('click', openKakaoSheet);
+    $('#storeSelect').addEventListener('change', function () { setStore(this.value); });
+    $('#sheetStoreList').addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('[data-store]') : null;
+      if (!b) return;
+      setStore(b.getAttribute('data-store'));
+      var open = $('#btnKakaoOpen');
+      if (open) { try { open.focus({ preventScroll: true }); } catch (err) {} }
+    });
+    $('#qrList').addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('[data-copy-store]') : null;
+      if (!b) return;
+      copyStoreLink(b.getAttribute('data-copy-store'));
+    });
+    [['#btnKakaoOpen'], ['#btnKakaoChannel']].forEach(function (t) {
+      var el = $(t[0]);
+      if (el) el.addEventListener('click', function (e) { if (!currentStore()) e.preventDefault(); });
+    });
     $('#sheetBackdrop').addEventListener('click', closeSheets);
     $('#btnSheetClose').addEventListener('click', closeSheets);
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheets(); });
@@ -2866,6 +3303,10 @@ img{max-width:100%}
      BOOT & TICK
      ══════════════════════════════════════════════════════════════ */
   function boot() {
+    // v2.2 지점: ?store= (또는 ?branch=) 로 자동 선택 → localStorage에 유지
+    renderStoreOptions();
+    var qStore = storeFromQuery();
+    if (qStore && S.settings.store !== qStore) { S.settings.store = qStore; save(); }
     // restore open session after reload
     if (S.running) {
       var now = Date.now();
@@ -2896,6 +3337,9 @@ img{max-width:100%}
     initEvents();
     renderCamMode();
     renderSubjectChips();
+    renderStore();
+    renderStoreSheet();
+    renderQrList();
     updateWakeChip();
     renderCamState();
     renderSensor();
@@ -2928,17 +3372,42 @@ img{max-width:100%}
 
   // debug / verification hook (read-only snapshot)
   window.__SG = {
-    version: 2,
+    version: 2.2,
+    build: 'v2.2',
     engine: '3way',
     state: function () { return JSON.parse(JSON.stringify(S)); },
     stats: function () { return computeStats(); },
     thresholds: function () { return thresholds(); },
+    store: function () {
+      var st = currentStore();
+      return st ? { key: st.key, short: st.short, name: st.name, chat: st.chat, channel: st.channel, id: st.id } : { key: '', short: '', name: '', chat: '', channel: '', id: '' };
+    },
+    stores: function () { return STORE_ORDER.map(function (k) { return STORES[k]; }); },
+    storeFromQuery: function () { return storeFromQuery(); },
+    limits: function () { return { YAW: YAW, LIGHT: LIGHT }; },
+    yawGeometry: function (lm) { return yawGeometry(lm); },
+    light: function () { return { state: ai.light, label: ai.lightLabel, mean: ai.meanLuma, face: ai.faceLuma }; },
+    diag: function () {
+      var d = diagInfo();
+      var deg = ai.yawRatio != null ? Math.atan(Math.abs(ai.yawRatio) / YAW.ratioToTan) * 180 / Math.PI : null;
+      return {
+        text: d.text, tone: d.tone, shown: !!(diagEl() && !diagEl().hidden),
+        side: ai.side, pose: ai.pose, yawRatio: ai.yawRatio, yawRaw: ai.yawRaw, yawDeg: deg != null ? (ai.yawRatio >= 0 ? 1 : -1) * deg : null,
+        eyeAsym: ai.eyeAsym, eyeSpanRatio: ai.eyeSpanRatio, eyeSpanL: ai.eyeSpanL, eyeSpanR: ai.eyeSpanR,
+        nearEye: ai.nearEye, nearBlend: ai.nearBlend, nearEar: ai.nearEar,
+        meanLuma: ai.meanLuma, faceLuma: ai.faceLuma, light: ai.light, lightLabel: ai.lightLabel
+      };
+    },
     ai: function () {
       return {
         active: ai.active, loading: ai.loading, error: ai.error ? (ai.error.name || 'error') : null,
         face: ai.face, blink: ai.blink, blinkL: ai.blinkL, blinkR: ai.blinkR, blinkMax: ai.blinkMax,
         earL: ai.earL, earR: ai.earR, earAvg: ai.earAvg, blinkReason: ai.blinkReason,
         pitchDeg: ai.pitchDeg, pitchDown: ai.pitchDown, blinkDown: ai.blinkDown,
+        side: ai.side, pose: ai.pose, yawRatio: ai.yawRatio, eyeAsym: ai.eyeAsym, eyeSpanRatio: ai.eyeSpanRatio,
+        nearEye: ai.nearEye, nearBlend: ai.nearBlend, nearEar: ai.nearEar,
+        meanLuma: ai.meanLuma, faceLuma: ai.faceLuma, light: ai.light, lightLabel: ai.lightLabel,
+        diagText: ai.diagText, diagTone: ai.diagTone,
         faceReady: !!ai.faceLm, faceLoading: ai.faceLoading, faceError: ai.faceError ? (ai.faceError.message || 'error') : null,
         handCount: ai.handCount, handPresent: ai.handPresent,
         handReady: !!ai.handLm, handLoading: ai.handLoading, handError: ai.handError ? (ai.handError.message || 'error') : null,
@@ -2952,6 +3421,7 @@ img{max-width:100%}
     },
     tab: function () { return activeTab; }
   };
+  function diagEl() { return document.getElementById('camDiagPill'); }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
