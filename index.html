@@ -409,6 +409,104 @@ img{max-width:100%}
 .sheet-info span{color:var(--text-dim);flex:none}
 .sheet-info b{font-weight:700;text-align:right}
 .sheet .btn{margin-top:12px}
+/* ── v2.3 빠른 설정: 공부 시작 시 카메라 자동 켜기 · 진동 알림 세기 ── */
+.quick-card{padding:12px 14px}
+.quick-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.quick-info{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.quick-info strong{font-size:13.5px;font-weight:700}
+.quick-info span{font-size:11.5px;color:var(--text-muted);line-height:1.4}
+.auto-cam-hint b{color:#FFB166;font-weight:700}
+.vibe-block{display:block;margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
+.vibe-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.vibe-test{flex:none;min-height:44px;padding:0 12px;border-radius:11px;background:var(--surface-2);border:1px solid var(--border-strong);font-size:12px;font-weight:800;color:var(--text);white-space:nowrap}
+.vibe-seg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:8px;background:#10141B;border:1px solid var(--border);border-radius:13px;padding:3px}
+.vibe-btn{min-height:44px;border-radius:10px;border:1px solid transparent;font-size:12.5px;font-weight:800;color:var(--text-muted);transition:all .15s ease}
+.vibe-btn.is-active{background:var(--accent-tint);border-color:rgba(238,127,11,.5);color:#FFB166}
+.vibe-tip{margin:8px 0 0;font-size:11px;color:var(--text-muted);line-height:1.45}
+.vibe-note{margin:4px 0 0;font-size:11px;color:#FCD34D;line-height:1.4}
+
+/* ── v2.3 가로모드 2단 레이아웃 (모바일·태블릿 가로: 왼쪽 타이머·버튼 / 오른쪽 카메라) ── */
+@media (orientation: landscape) and (max-height: 640px){
+  :root{ --tabbar-h:46px; }
+  .app{
+    max-width:none; min-height:100dvh; height:auto;
+    padding:6px calc(60% - 6px + env(safe-area-inset-right)) calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 6px) calc(10px + env(safe-area-inset-left));
+  }
+  .app:has(.panel:not(#tab-cam).is-active){padding-right:calc(10px + env(safe-area-inset-right))}
+
+  /* 왼쪽 컬럼 */
+  .app-header{grid-column:1;display:flex;align-items:center;padding:0 2px}
+  .brand-line{justify-content:flex-start;gap:8px}
+  .brand-logo{height:20px}
+  .live-badge{padding:2px 7px;font-size:9px}
+  .slogan-row{display:none}
+  .privacy-strip,.store-bar{display:none}
+  #tab-cam > *{min-width:0}
+
+  .hero{margin-top:0;padding:8px 10px;border-radius:14px}
+  .hero .subject-top{display:none}
+  .subject-chips{gap:4px;margin-top:0}
+  .s-chip{min-height:32px;font-size:11px;border-radius:9px}
+  .hero-grid{gap:10px;margin-top:6px}
+  .ring-wrap{width:56px;height:56px}
+  .ring-cap,.ring-sub{display:none}
+  .ring-time{font-size:11px}
+  .ring-bg,.ring-fg{stroke-width:13}
+  .hero-info{gap:2px}
+  .status-pill{padding:2px 8px;font-size:11px}
+  .stat-row{font-size:11px;line-height:1.3}
+  .stat-row b{font-size:11.5px}
+  .hero-info .stat-row:nth-of-type(3), .hero-info .stat-row:nth-of-type(4){display:none}
+
+  .controls{margin-top:0;gap:8px}
+  .controls .btn-xl{height:44px;min-height:44px;font-size:15px;border-radius:12px}
+  .controls #btnEnd{padding:0 10px;min-height:44px;font-size:12px}
+
+  .quick-card{margin-top:0;padding:7px 10px;border-radius:14px}
+  .quick-row{gap:8px}
+  .quick-info{gap:0}
+  .quick-info strong{font-size:12px}
+  .quick-info span{font-size:10px;line-height:1.3}
+  .quick-card .switch{width:44px;height:36px}
+  .quick-card .switch::before{width:40px;height:24px}
+  .quick-card .switch span{width:18px;height:18px;right:19px}
+  .quick-card .switch[aria-checked="true"] span{right:3px}
+  .vibe-block{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:5px;padding-top:5px}
+  .vibe-head{flex:none;gap:6px}
+  .vibe-head .quick-info span{display:none}
+  .vibe-head .quick-info strong{font-size:11.5px;white-space:nowrap}
+  .vibe-test{min-height:32px;padding:0 8px;font-size:10.5px;border-radius:9px}
+  .vibe-seg{flex:1;min-width:0;margin-top:0;padding:2px;gap:3px;border-radius:10px}
+  .vibe-btn{min-height:32px;font-size:11px;border-radius:8px}
+  .vibe-tip{flex-basis:100%;margin:0;font-size:9.5px;line-height:1.3}
+  .vibe-note{flex-basis:100%;margin:0;font-size:9.5px;line-height:1.3}
+
+  /* 오른쪽 컬럼: 카메라 프리뷰가 가용 세로 높이를 꽉 채우고 스크롤해도 고정 */
+  .cam-card{
+    position:fixed; z-index:5; top:6px; right:calc(10px + env(safe-area-inset-right));
+    width:calc(60% - 18px - env(safe-area-inset-right));
+    margin-top:0; padding:8px 10px; border-radius:16px;
+    display:flex; flex-direction:column; overflow:hidden;
+    height:calc(100dvh - 6px - var(--tabbar-h) - env(safe-area-inset-bottom) - 6px);
+  }
+  .cam-card .cam-head{flex:none}
+  .cam-card .cam-head .card-title{font-size:12px}
+  .cam-card .cam-head .tag-ondevice{font-size:9.5px;padding:2px 6px}
+  .cam-card #btnPreviewMode{min-height:30px;padding:0 8px;font-size:10.5px;border-radius:9px}
+  .cam-card .cam-stage{flex:1 1 auto;min-height:0;aspect-ratio:auto;margin-top:5px;border-radius:12px}
+  .cam-card .cam-actions{margin-top:5px;flex:none}
+  .cam-card .cam-actions .btn{min-height:36px;height:36px;font-size:12px;border-radius:10px}
+  .cam-card .cam-tip,.cam-card .cam-mode-block,.cam-card .cam-note{display:none}
+  .cam-card .cam-placeholder p{font-size:11.5px;max-width:320px}
+  .cam-card .cam-ph-ico{width:34px;height:34px;font-size:17px;border-radius:12px;margin-bottom:0}
+
+  .tabbar{max-width:none;padding:2px calc(10px + env(safe-area-inset-right)) calc(2px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left))}
+  .tab-btn{flex-direction:row;min-height:42px;gap:6px;font-size:11.5px;border-radius:12px}
+  .tab-btn svg{width:17px;height:17px}
+  .toast{bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 8px)}
+  .soft-check{bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 6px);width:min(520px,calc(100% - 24px))}
+  .banner{width:min(520px,calc(100% - 24px))}
+}
 @media (max-width:359px){
   .ring-wrap,.score-ring-wrap{width:118px;height:118px}
   .ring-time{font-size:16px}
@@ -482,6 +580,34 @@ img{max-width:100%}
         <button id="btnPrimary" class="btn btn-primary btn-xl" type="button">▶ 공부 시작</button>
         <button id="btnEnd" class="btn btn-soft" type="button" hidden>오늘 마치기</button>
       </div>
+
+      <!-- v2.3 빠른 설정: 공부 시작 시 카메라 자동 켜기 + 진동 알림 세기 -->
+      <section class="card quick-card" id="quickCard" aria-label="빠른 설정">
+        <div class="quick-row auto-cam-row">
+          <div class="quick-info">
+            <strong>공부 시작 시 카메라 자동 켜기</strong>
+            <span class="auto-cam-hint" id="autoCamHint">켜 두면 <b>'공부 시작'</b> 버튼 한 번으로 카메라가 바로 켜져요. (영상은 기기 밖으로 전송되지 않아요)</span>
+          </div>
+          <button class="switch" id="autoCamToggle" role="switch" aria-checked="true" aria-label="공부 시작 시 카메라 자동 켜기" type="button"><span></span></button>
+        </div>
+        <div class="vibe-block">
+          <div class="vibe-head">
+            <div class="quick-info">
+              <strong>진동 알림 세기</strong>
+              <span>눈 감김·졸음·자리 비움 알림 때 울려요</span>
+            </div>
+            <button class="vibe-test" id="btnVibeTest" type="button">테스트</button>
+          </div>
+          <div class="vibe-seg" id="vibeSeg" role="radiogroup" aria-label="진동 알림 세기">
+            <button type="button" class="vibe-btn" data-vibe="off" role="radio" aria-checked="false">끔</button>
+            <button type="button" class="vibe-btn is-active" data-vibe="weak" role="radio" aria-checked="true">약</button>
+            <button type="button" class="vibe-btn" data-vibe="normal" role="radio" aria-checked="false">보통</button>
+            <button type="button" class="vibe-btn" data-vibe="strong" role="radio" aria-checked="false">강</button>
+          </div>
+          <p class="vibe-tip">조용한 매장에서는 '약' 또는 '끔'을 추천해요.</p>
+          <p class="vibe-note" id="vibeNote" hidden>이 기기·브라우저는 진동을 지원하지 않아 화면 알림으로 대신 알려드려요.</p>
+        </div>
+      </section>
 
       <section class="card cam-card" aria-label="라이브 카메라 온디바이스 AI">
         <div class="cam-head">
@@ -693,9 +819,10 @@ img{max-width:100%}
       <section class="card">
         <div class="card-title">📱 사용 순서</div>
         <ol class="guide-steps">
-          <li><b>과목 선택</b>오늘 공부할 과목을 고르고 <b>공부 시작</b>을 눌러요.</li>
+          <li><b>과목 선택</b>오늘 공부할 과목을 고르고 <b>공부 시작</b>을 눌러요. <b>공부 시작 시 카메라 자동 켜기</b>가 켜져 있으면 버튼 한 번으로 카메라·AI 판정까지 바로 시작돼요.</li>
           <li><b>공부 스타일 · 거치</b>책상 필기 위주면 <b>자동 (45° 추천)</b>, 얼굴을 자주 가리면 <b>책상·손 전용</b>, 인강이면 <b>인강 모드</b>를 골라요. 폰은 책상 좌·우 모서리에 비스듬히 두면 옆각 구도도 <b>가까운 눈 기준</b>으로 자동 전환돼요.</li>
-          <li><b>카메라 켜기</b>브라우저가 카메라 권한을 묻으면 <b>허용</b>을 눌러요. (HTTPS 주소에서만 열려요)</li>
+          <li><b>카메라 켜기</b>브라우저가 카메라 권한을 묻으면 <b>허용</b>을 눌러요. (HTTPS 주소에서만 열려요) 가로로 눕히면 왼쪽은 타이머·버튼, 오른쪽은 카메라가 화면을 꽉 채우는 2단으로 바뀌어요.</li>
+          <li><b>진동 알림</b>눈 감김·졸음·자리 비움 알림은 진동 세기를 <b>끔·약·보통·강</b>에서 고를 수 있어요(기본 약 · 짧게 1회). 조용한 매장에서는 <b>약</b> 또는 <b>끔</b>을 추천해요.</li>
           <li><b>집중</b>다른 앱으로 넘어가면 자동으로 '폰 사용 / 앱 이탈'로 기록되고, 돌아오면 복귀 배너가 떠요.</li>
           <li><b>확인 알림</b>가만히 있거나 졸음 같은 자세가 이어지면 바로 기록하지 않고 <b>"집중 중이신가요?"</b> 카드를 먼저 띄워요. <b>공부 중이에요</b>를 누르면 기록 없이 그대로 이어가요.</li>
           <li><b>결과 확인</b>'오늘 결과지'에서 오탐 보정 · 문구 복사 · PNG 저장까지 할 수 있어요.</li>
@@ -733,7 +860,7 @@ img{max-width:100%}
         <a class="btn btn-soft btn-sm btn-block" href="pickle://mini-app?id=865bd84f-7fd7-4f95-898f-3ec8eff00ace" style="margin-top:10px">앱에서 1단계 미니앱 열기</a>
       </section>
 
-      <p class="guide-foot">이루밍스터디카페 · 이루밍 순공 캠 LIVE v2.2 (3중 판정 · 구도·조명 보강)<br>GitHub Pages HTTPS · 영상 전송 0건 · 인생은 속도보다 방향</p>
+      <p class="guide-foot">이루밍스터디카페 · 이루밍 순공 캠 LIVE v2.3 (자동 카메라 · 가로모드 2단 · 진동 세기)<br>GitHub Pages HTTPS · 영상 전송 0건 · 인생은 속도보다 방향</p>
     </section>
   </main>
 
@@ -849,6 +976,11 @@ img{max-width:100%}
   };
   var PREVIEW_CYCLE = ['show', 'dim', 'hide'];
   var PREVIEW_LABEL = { show: '미리보기 · 보임', dim: '미리보기 · 어둡게', hide: '미리보기 · 숨김' };
+  /* v2.3 · 진동 알림 세기 — 웹 표준(navigator.vibrate)은 모터 세기(진폭)를 조절할 수 없어 패턴·길이로 체감을 조절한다.
+     스터디카페 에티켓: 기본은 조용한 '약'(짧게 1회), '강'도 옆 사람 방해를 줄여 2회로 억제 */
+  var VIBE_PATTERNS = { off: [], weak: [150], normal: [200, 100, 200], strong: [320, 120, 320] };
+  var VIBE_LABELS = { off: '끔', weak: '약', normal: '보통', strong: '강' };
+  var VIBE_TIP = "조용한 매장에서는 '약' 또는 '끔'을 추천해요.";
 
   var WEEK_DEMO = [
     { d: '월', '국어': 38, '영어': 32, '수학': 55, '탐구': 20, '기타': 8 },
@@ -946,13 +1078,28 @@ img{max-width:100%}
     var h = Math.floor(m / 60), mm = m % 60;
     return mm ? h + '시간 ' + mm + '분' : h + '시간';
   }
-  function vibrate(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
+  /* v2.3 · 진동 공용 함수 — settings.vibeLevel(끔/약/보통/강)의 패턴을 navigator.vibrate로 실행 */
+  function vibeIsSupported() {
+    try { return typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function'; } catch (e) { return false; }
+  }
+  function vibePattern(level) {
+    var k = level || (S && S.settings ? S.settings.vibeLevel : 'weak');
+    if (!VIBE_PATTERNS.hasOwnProperty(k)) k = 'weak';
+    return VIBE_PATTERNS[k].slice();
+  }
+  function triggerVibration() {
+    if (!S || !S.settings) return false;
+    var lv = S.settings.vibeLevel;
+    if (lv === 'off') return false;
+    if (!vibeIsSupported()) return false;
+    try { return navigator.vibrate(vibePattern(lv)) !== false; } catch (e) { return false; }
+  }
 
   /* ══════════════════════════════════════════════════════════════
      STATE
      ══════════════════════════════════════════════════════════════ */
   function defaultSettings() {
-    return { mode: 'test', camMode: 'auto', focusLock: true, wakeLock: true, showSensor: true, preview: 'show', store: '' };
+    return { mode: 'test', camMode: 'auto', focusLock: true, wakeLock: true, showSensor: true, preview: 'show', store: '', autoCam: true, vibeLevel: 'weak' };
   }
   function defaultState(day) {
     return {
@@ -986,6 +1133,8 @@ img{max-width:100%}
       if (!p || typeof p !== 'object') return def;
       var mergedSettings = Object.assign(defaultSettings(), p.settings || {});
       mergedSettings.store = normalizeStoreKey(mergedSettings.store);
+      mergedSettings.autoCam = mergedSettings.autoCam !== false;
+      if (!VIBE_PATTERNS.hasOwnProperty(mergedSettings.vibeLevel)) mergedSettings.vibeLevel = 'weak';
       if (p.day !== today) {
         var fresh = defaultState(today);
         fresh.settings = mergedSettings;
@@ -1106,7 +1255,7 @@ img{max-width:100%}
         var id = 'ev' + now.toString(36) + Math.random().toString(36).slice(2, 6);
         S.events.push({ id: id, type: key, t0: now, t1: null, ms: 0, open: true, overridden: false });
         S.segEventId = id;
-        if (!opts.silent) vibrate(key === 'drowsy' ? [110, 60, 110] : 70);
+        if (!opts.silent) triggerVibration();
       }
     }
     if (key === 'study') {
@@ -1166,8 +1315,16 @@ img{max-width:100%}
     if (S.settings.wakeLock) requestWakeLock();
   }
 
+  /* v2.3 · '공부 시작 시 카메라 자동 켜기' — 토글 ON이고 카메라가 꺼져 있을 때만 자동 시작(이미 켜져 있으면 중복 호출 없음) */
+  function maybeAutoStartCamera() {
+    if (!S.settings.autoCam) return false;
+    if (ai.active || ai.loading) return false;
+    startCamera(true);
+    return true;
+  }
+
   function onPrimary() {
-    if (!S.running) { startSession('study'); return; }
+    if (!S.running) { startSession('study'); maybeAutoStartCamera(); return; }
     if (S.status === 'study') { goBreak(); return; }
     resumeStudy();
   }
@@ -1280,7 +1437,7 @@ img{max-width:100%}
           setStatus('study', { silent: true });
           toast('금방 돌아왔어요 · 계속 순공!');
         } else {
-          vibrate(60);
+          triggerVibration();
           toast('앱을 벗어났다가 돌아왔어요');
         }
         save();
@@ -1501,9 +1658,10 @@ img{max-width:100%}
   }
 
   /* ── 카메라 시작 / 종료 ── */
-  function startCamera() {
+  function startCamera(autoStart) {
     if (ai.loading || ai.active) return;
     ai.error = null;
+    ai.autoStart = !!autoStart;
     ai.loading = true;
     renderCamState();
     var v = $('#camVideo');
@@ -1519,7 +1677,13 @@ img{max-width:100%}
       if (v) { try { v.pause(); } catch (e) {} v.srcObject = null; }
       renderCamState();
       renderSensor();
-      toast('카메라를 시작하지 못했어요');
+      if (ai.autoStart) {
+        /* 자동으로 켜다 실패해도 공부 타이머는 그대로 진행되고, 친절한 안내만 띄운다 */
+        var n = err && err.name;
+        if (n === 'NotAllowedError' || n === 'SecurityError') toast('카메라 권한이 없어 공부 기록만 이어가요 · 권한을 허용하면 다음부터 자동으로 켜져요');
+        else if (n === 'NotFoundError' || n === 'OverconstrainedError') toast('카메라를 찾지 못해 공부 기록만 이어가요');
+        else toast('카메라를 자동으로 켜지 못했어요 · 공부 기록은 그대로 이어져요');
+      } else toast('카메라를 시작하지 못했어요');
     }
 
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -2094,7 +2258,7 @@ img{max-width:100%}
     if (ai.soft) return;
     ai.soft = { kind: kind, target: target, t0: now, deadline: now + th.softMs };
     ai.fast = true;
-    vibrate(90);
+    triggerVibration();
     renderSoftCheck();
     renderSensor();
   }
@@ -2108,7 +2272,7 @@ img{max-width:100%}
     ai.confirmGraceUntil = now + Math.max(3000, grace);
     ai.awaySince = null; ai.drowsySince = null; ai.stillSince = null;
     ai.soft = null; ai.fast = false;
-    vibrate(40);
+    triggerVibration();
     renderSoftCheck();
     renderSensor();
     toast('집중 확인 완료 · 순공 그대로 이어가요');
@@ -2337,6 +2501,37 @@ img{max-width:100%}
     if (ai.active) ensureModelsForMode();
     renderSensor();
     toast(CAM_MODES[m].label + ' 모드로 설정했어요');
+  }
+
+  /* v2.3 · 진동 알림 세기 UI (끔/약/보통/강) + 테스트 */
+  function renderVibe() {
+    $$('#vibeSeg .vibe-btn').forEach(function (b) {
+      var on = b.getAttribute('data-vibe') === S.settings.vibeLevel;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
+    var note = $('#vibeNote');
+    if (note) note.hidden = vibeIsSupported();
+    var tip = $('.vibe-tip');
+    if (tip) tip.textContent = VIBE_TIP;
+  }
+  function setVibeLevel(level, notify) {
+    if (!VIBE_PATTERNS.hasOwnProperty(level)) return;
+    S.settings.vibeLevel = level;
+    save();
+    renderVibe();
+    if (notify) toast('진동 알림 세기 · ' + VIBE_LABELS[level] + (level === 'off' ? ' (진동 없음)' : ''));
+  }
+  function testVibration() {
+    if (S.settings.vibeLevel === 'off') { toast('진동이 꺼져 있어요 · 세기를 고른 뒤 테스트해 보세요'); return false; }
+    if (!vibeIsSupported()) {
+      var note = $('#vibeNote'); if (note) note.hidden = false;
+      toast('이 기기·브라우저는 진동을 지원하지 않아 화면 알림으로 대신 알려드려요');
+      return false;
+    }
+    var ok = triggerVibration();
+    toast('진동 테스트 · ' + VIBE_LABELS[S.settings.vibeLevel]);
+    return ok;
   }
 
   function renderSensor() {
@@ -3170,6 +3365,18 @@ img{max-width:100%}
     $('#btnPrimary').addEventListener('click', onPrimary);
     $('#btnEnd').addEventListener('click', endSession);
     $('#btnBannerAction').addEventListener('click', resumeStudy);
+    // v2.3 공부 시작 시 카메라 자동 켜기 토글
+    $('#autoCamToggle').addEventListener('click', function () {
+      S.settings.autoCam = !S.settings.autoCam;
+      setSwitch(this, S.settings.autoCam);
+      save();
+      toast(S.settings.autoCam ? '공부 시작 시 카메라 자동 켜기를 켰어요' : '공부 시작 시 카메라 자동 켜기를 껐어요');
+    });
+    // v2.3 진동 알림 세기 (끔/약/보통/강) + 테스트
+    $$('#vibeSeg .vibe-btn').forEach(function (b) {
+      b.addEventListener('click', function () { setVibeLevel(b.getAttribute('data-vibe'), true); });
+    });
+    $('#btnVibeTest').addEventListener('click', testVibration);
     // subject
     renderSubjectChips();
     // camera
@@ -3329,6 +3536,8 @@ img{max-width:100%}
     setSwitch($('#swFocusLock'), S.settings.focusLock);
     setSwitch($('#swWakeLock'), S.settings.wakeLock);
     setSwitch($('#swSensor'), S.settings.showSensor);
+    setSwitch($('#autoCamToggle'), S.settings.autoCam);
+    renderVibe();
     $$('#modeSeg .seg').forEach(function (x) {
       var on = x.getAttribute('data-mode') === S.settings.mode;
       x.classList.toggle('is-active', on);
@@ -3372,8 +3581,8 @@ img{max-width:100%}
 
   // debug / verification hook (read-only snapshot)
   window.__SG = {
-    version: 2.2,
-    build: 'v2.2',
+    version: 2.3,
+    build: 'v2.3',
     engine: '3way',
     state: function () { return JSON.parse(JSON.stringify(S)); },
     stats: function () { return computeStats(); },
@@ -3419,7 +3628,15 @@ img{max-width:100%}
         baseR: ai.baseR, manualOverride: manualOverride, aiDriving: aiDriving
       };
     },
-    tab: function () { return activeTab; }
+    tab: function () { return activeTab; },
+    /* v2.3 · 자동 카메라 토글 · 진동 세기 검증용 */
+    autoCam: function () { return !!S.settings.autoCam; },
+    setAutoCam: function (on) { S.settings.autoCam = !!on; setSwitch($('#autoCamToggle'), S.settings.autoCam); save(); return S.settings.autoCam; },
+    maybeAutoStartCamera: function () { return maybeAutoStartCamera(); },
+    vibe: function () { return { level: S.settings.vibeLevel, pattern: vibePattern(), supported: vibeIsSupported(), labels: VIBE_LABELS, patterns: JSON.parse(JSON.stringify(VIBE_PATTERNS)), tip: VIBE_TIP }; },
+    setVibeLevel: function (level) { setVibeLevel(level, false); return S.settings.vibeLevel; },
+    triggerVibration: function () { return triggerVibration(); },
+    testVibration: function () { return testVibration(); },
   };
   function diagEl() { return document.getElementById('camDiagPill'); }
 
