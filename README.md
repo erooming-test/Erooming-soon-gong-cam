@@ -28,7 +28,7 @@
   - `공부용이에요` 1탭 → **유예(쿨다운)만 부여: 체험 30초 · 실전 300초(5분)**, 기록·벌점 없음, 유예 중 재알림 없음, 유예가 끝나고도 계속 잡히면 다시 확인 카드. `잠시 쉬기`는 `휴식`으로 전환(벌점 아님).
   - 폰을 내려놓아 **2.5초 이상 미감지**(`missResetMs 2500`)면 후보·유예를 초기화(다시 들면 처음부터). 카드 표시 중 내려놓아도 미응답으로 세지 않고 카드만 닫힘.
   - 표시: 센서 패널 `다른 폰 감지` 행(`감지 없음` / `감지됨 82% · 3.2/5.0초` / `유예 중 294초` / `OFF` / `모델 오류 · 기존 감지로 진행`), 1초 진단 배지 접미(`정면 OK · 폰 감지` / `폰 유예`), 카메라 미리보기 위 얇은 경고 뱃지(`📱 다른 폰 감지 · 확인 필요`), 오늘 결과지 `폰 감지 확인 N회 (공부용 X / 미응답 Y)` 요약 카드(`S.phoneStats`, `localStorage` 유지).
-  - 검증 훅: `__SG.phoneDetect()`, `setPhoneDetect(on)`, `phoneState()`, `injectPhoneSample(detected, score, dt)`, `phoneConfig()`.
+  - 검증 훅: `__SG.phoneDetect()`, `setPhoneDetect(on)`, `phoneState()`(누적: `stats.checks/studyConfirmed/unanswered` = `phoneChecks/phoneStudyConfirmed/phoneUnanswered`), `injectPhoneSample(detected, score, dt)`, `phoneConfig()`.
 - **AI 오탐 보정** — 이탈·방해 이벤트마다 `오탐 · 순공 유지` 토글로 집중도·합계·학부모 요약·PNG를 즉시 재계산하고 저장합니다.
 
 ## 기능

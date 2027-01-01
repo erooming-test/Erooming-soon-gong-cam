@@ -1761,7 +1761,11 @@ img{max-width:100%}
       cooldownWindowMs: th.cooldownMs,
       cooldownUntil: phone.cooldownUntil || 0,
       alert: phone.alert ? { t0: phone.alert.t0, deadline: phone.alert.deadline, remainMs: Math.max(0, Math.ceil(phone.alert.deadline - now)), softMs: th.softMs } : null,
-      stats: { checks: ps.checks || 0, studyConfirmed: ps.studyConfirmed || 0, unanswered: ps.unanswered || 0 },
+      stats: {
+        checks: ps.checks || 0, studyConfirmed: ps.studyConfirmed || 0, unanswered: ps.unanswered || 0,
+        /* 별칭 — 결과지 카운터 이름 그대로 */
+        phoneChecks: ps.checks || 0, phoneStudyConfirmed: ps.studyConfirmed || 0, phoneUnanswered: ps.unanswered || 0
+      },
       model: { ready: !!ai.phoneLm, loading: !!ai.phoneLoading, error: ai.phoneError ? (ai.phoneError.message || 'error') : null, label: PHONE.label, threshold: PHONE.scoreThreshold, url: PHONE.model },
       sensorText: phoneSensorMeta().text,
       diagSuffix: phoneDiagSuffix(),
